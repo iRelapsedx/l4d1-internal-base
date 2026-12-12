@@ -2,9 +2,12 @@
 
 #include "../Vars.h"
 
+static const Color g_clrSurvivor = { 15, 150, 150, 255 };
+static const Color g_clrInfected = { 255, 64, 64, 255 };
+
 void CFeatures_ESP::Render()
 {
-	if (!I::EngineClient->IsInGame() || I::EngineVGui->IsGameUIVisible())
+	if (!Vars::ESP.m_bEnabled || !I::EngineClient->IsInGame() || I::EngineVGui->IsGameUIVisible())
 		return;
 
 	const int nLocalIndex = I::EngineClient->GetLocalPlayer();
@@ -14,9 +17,6 @@ void CFeatures_ESP::Render()
 	if (!pLocal)
 		return;
 
-	player_info_t pi;
-
-	int x, y, w, h;
 	for (int n = 1; n < (I::EntityList->GetMaxEntities() + 1); n++)
 	{
 		if (n == nLocalIndex)
@@ -37,109 +37,66 @@ void CFeatures_ESP::Render()
 			case CTerrorPlayer:
 			case SurvivorBot:
 			{
-				if (!Vars::Players.m_bEnabled)
-					break;
+				if (Vars::Players.m_bEnabled)
+					RenderPlayer(pLocal, pEntity->As<C_TerrorPlayer*>(), n);
 
-				C_TerrorPlayer* pPlayer = pEntity->As<C_TerrorPlayer*>();
+				break;
+			}
+			case Infected:
+			{
+				if (Vars::Commons.m_bEnabled)
+					RenderCommon(pLocal, pEntity->As<C_Infected*>(), pCC->m_pNetworkName);
 
-				const int nTeam = pPlayer->GetTeamNumber();
+				break;
+			}
+			case Boomer:
+			case Hunter:
+			case Smoker:
+			case Tank:
+			{
+				if (Vars::Specials.m_bEnabled)
+					RenderSpecial(pLocal, pEntity->As<C_TerrorPlayer*>(), pCC->m_pNetworkName);
 
-				if (pPlayer->deadflag() || !GetBounds(pPlayer, x, y, w, h) || !G::Util.IsValidTeam(nTeam))
-					break;
-
-				const bool bIsSurvivor = (nTeam == TEAM_SURVIVOR);
-
-				if (Vars::Players.m_nTeams == (bIsSurvivor ? Vars::TEAMS_INFECTED : Vars::TEAMS_SURVIVORS))
-					break;
-
-				if (Vars::Players.m_bIgnoreTeam && nTeam == pLocal->GetTeamNumber())
-					break;
-
-				const int nHealth = pPlayer->GetActualHealth();
-				const int nMaxHealth = pPlayer->GetMaxHealth();
-
-				const Color clrHealth = G::Util.GetHealthColor(nHealth, nMaxHealth);
-				const Color clrTeam = bIsSurvivor ? Color(15, 150, 150, 255) : Color(150, 15, 15, 255);
-
-				if (Vars::Players.m_nLines != Vars::LINES_OFF)
-					DrawLineTo(pPlayer->GetAbsOrigin(), Vars::Players.m_nLines, clrTeam);
-
-				if (Vars::Players.m_nBox == Vars::BOX_2D)
-					DrawBox2D(x, y, w, h, clrTeam);
-				else if (Vars::Players.m_nBox == Vars::BOX_3D)
-					DrawBox3D(pPlayer, clrTeam);
-
-				if (Vars::Players.m_nHealth == Vars::HEALTH_BAR || Vars::Players.m_nHealth == Vars::HEALTH_BOTH)
-					DrawHealthBar(x - 7, y, h, nHealth, nMaxHealth);
-
-				//Above
-				if (Vars::Players.m_bName && I::EngineClient->GetPlayerInfo(n, &pi))
-					G::Draw.String(EFonts::ESP_NAME, x + (w / 2), y - 2, Vars::Players.m_clrName, TXT_TOP | TXT_CENTERX, pi.name);
-
-				//Below
-				if (Vars::Players.m_bWeapon && bIsSurvivor)
-				{
-					C_BaseCombatWeapon* pWeapon = pPlayer->GetActiveWeapon();
-
-					if (pWeapon)
-					{
-						ClientClass* pCC = pWeapon->GetClientClass();
-
-						if (pCC)
-							G::Draw.String(EFonts::ESP_WEAPON, x + (w / 2), y + h + 2, Vars::Players.m_clrWeapon, TXT_CENTERX, pCC->m_pNetworkName);
-					}
-				}
-
-				//To the right, one below the other
-				const int nTextX = x + w + 4;
-				int nTextY = y;
-
-				if (Vars::Players.m_nHealth == Vars::HEALTH_TEXT || Vars::Players.m_nHealth == Vars::HEALTH_BOTH)
-				{
-					G::Draw.String(EFonts::ESP, nTextX, nTextY, clrHealth, TXT_DEFAULT, L"%i / %ihp", nHealth, nMaxHealth);
-					nTextY += G::Draw.GetFontHeight(EFonts::ESP);
-				}
-
-				if (Vars::Players.m_bConditions)
-				{
-					const auto Condition = [&](const bool bActive, const wchar_t* const szName)
-					{
-						if (!bActive)
-							return;
-
-						G::Draw.String(EFonts::ESP, nTextX, nTextY, { 230, 255, 110, 255 }, TXT_DEFAULT, szName);
-						nTextY += G::Draw.GetFontHeight(EFonts::ESP);
-					};
-
-					if (bIsSurvivor)
-					{
-						Condition(pPlayer->m_isHangingFromLedge() || pPlayer->m_isHangingFromTongue(), L"HANGING");
-						Condition(pPlayer->m_isIncapacitated(), L"INCAPACITATED");
-					}
-					else
-					{
-						Condition(pPlayer->IsGhost(), L"GHOST");
-					}
-				}
+				break;
+			}
+			case Witch:
+			{
+				if (Vars::Witches.m_bEnabled)
+					RenderWitch(pLocal, pEntity->As<C_Witch*>(), pCC->m_pNetworkName);
 
 				break;
 			}
 			case CWeaponSpawn:
 			{
-				if (!Vars::Items.m_bEnabled)
+				if (!Vars::Items.m_bEnabled || Vars::Items.m_nWeapons == Vars::ITEMS_OFF)
 					break;
 
 				C_WeaponSpawn* pSpawn = pEntity->As<C_WeaponSpawn*>();
-
-				if (!GetBounds(pSpawn, x, y, w, h))
-					break;
-
 				const int nID = U::Math.Clamp(pSpawn->m_weaponID(), 0, 13);
 
-				if (!ShouldDrawItem(nID))
-					break;
+				if (ShouldDrawItem(nID))
+					RenderItem(pSpawn, Vars::Items.m_nWeapons, g_aSpawnInfo[nID].m_szName, g_aSpawnInfo[nID].m_Color);
 
-				G::Draw.String(EFonts::ESP, x + (w / 2), y + (h / 2), g_aSpawnInfo[nID].m_Color, TXT_CENTERXY, g_aSpawnInfo[nID].m_szName);
+				break;
+			}
+			case CWeaponAmmoSpawn:
+			{
+				if (Vars::Items.m_bEnabled && Vars::Items.m_nAmmo != Vars::ITEMS_OFF)
+					RenderItem(pEntity->As<C_BaseEntity*>(), Vars::Items.m_nAmmo, L"ammo pile", { 240, 240, 240, 255 });
+
+				break;
+			}
+			case CPipeBombProjectile:
+			{
+				if (Vars::Items.m_bEnabled && Vars::Items.m_bActiveThrowables)
+					RenderItem(pEntity->As<C_BaseEntity*>(), Vars::ITEMS_NAME, L"*pipebomb*", { 240, 100, 100, 255 });
+
+				break;
+			}
+			case CMolotovProjectile:
+			{
+				if (Vars::Items.m_bEnabled && Vars::Items.m_bActiveThrowables)
+					RenderItem(pEntity->As<C_BaseEntity*>(), Vars::ITEMS_NAME, L"*molotov*", { 240, 50, 50, 255 });
 
 				break;
 			}
@@ -147,6 +104,170 @@ void CFeatures_ESP::Render()
 				break;
 		}
 	}
+}
+
+void CFeatures_ESP::RenderPlayer(C_TerrorPlayer* pLocal, C_TerrorPlayer* pPlayer, const int nIndex)
+{
+	const int nTeam = pPlayer->GetTeamNumber();
+
+	if (pPlayer->deadflag() || !G::Util.IsValidTeam(nTeam))
+		return;
+
+	const bool bIsSurvivor = (nTeam == TEAM_SURVIVOR);
+
+	if (Vars::Players.m_nTeams == (bIsSurvivor ? Vars::TEAMS_INFECTED : Vars::TEAMS_SURVIVORS))
+		return;
+
+	if (Vars::Players.m_bIgnoreTeam && nTeam == pLocal->GetTeamNumber())
+		return;
+
+	const Color clrTeam = bIsSurvivor ? g_clrSurvivor : g_clrInfected;
+
+	if (Vars::Players.m_bArrows)
+		DrawArrow(pLocal->WorldSpaceCenter(), pPlayer->WorldSpaceCenter(), clrTeam);
+
+	int x, y, w, h;
+
+	if (!GetBounds(pPlayer, x, y, w, h))
+		return;
+
+	DrawLinesAndBox(pPlayer, x, y, w, h, Vars::Players.m_nLines, Vars::Players.m_nBox, clrTeam);
+
+	player_info_t pi;
+
+	if (Vars::Players.m_bName && I::EngineClient->GetPlayerInfo(nIndex, &pi))
+		DrawName(x, y, w, Vars::Players.m_clrName, pi.name);
+
+	if (Vars::Players.m_bWeapon && bIsSurvivor)
+	{
+		C_BaseCombatWeapon* pWeapon = pPlayer->GetActiveWeapon();
+
+		if (pWeapon)
+		{
+			ClientClass* pCC = pWeapon->GetClientClass();
+
+			if (pCC)
+				G::Draw.String(EFonts::ESP_WEAPON, x + (w / 2), y + h + 2, Vars::Players.m_clrWeapon, TXT_CENTERX, pCC->m_pNetworkName);
+		}
+	}
+
+	int nTextY = y;
+	DrawHealth(x, y, w, h, Vars::Players.m_nHealth, pPlayer->GetActualHealth(), pPlayer->GetMaxHealth(), nTextY);
+
+	if (Vars::Players.m_bConditions)
+	{
+		if (bIsSurvivor)
+		{
+			if (pPlayer->m_isHangingFromLedge() || pPlayer->m_isHangingFromTongue())
+				DrawCondition(x + w, nTextY, L"HANGING");
+
+			if (pPlayer->m_isIncapacitated())
+				DrawCondition(x + w, nTextY, L"INCAPACITATED");
+		}
+		else if (pPlayer->IsGhost())
+		{
+			DrawCondition(x + w, nTextY, L"GHOST");
+		}
+	}
+}
+
+void CFeatures_ESP::RenderCommon(C_TerrorPlayer* pLocal, C_Infected* pInfected, const char* const szName)
+{
+	const int nSequence = pInfected->m_nSequence();
+
+	if (!G::Util.IsInfectedAlive(pInfected->GetSolidFlags(), nSequence))
+		return;
+
+	if (Vars::Commons.m_bArrows)
+		DrawArrow(pLocal->WorldSpaceCenter(), pInfected->WorldSpaceCenter(), g_clrInfected);
+
+	int x, y, w, h;
+
+	if (!GetBounds(pInfected, x, y, w, h))
+		return;
+
+	DrawLinesAndBox(pInfected, x, y, w, h, Vars::Commons.m_nLines, Vars::Commons.m_nBox, g_clrInfected);
+
+	if (Vars::Commons.m_bName)
+		DrawName(x, y, w, { 255, 255, 255, 255 }, szName);
+
+	if (Vars::Commons.m_bConditions)
+	{
+		int nTextY = y;
+
+		if (pInfected->m_mobRush())
+			DrawCondition(x + w, nTextY, L"RUSHING");
+
+		//The two animations they play while on fire
+		if (nSequence == 74 || nSequence == 75)
+			DrawCondition(x + w, nTextY, L"BURNING");
+	}
+}
+
+void CFeatures_ESP::RenderSpecial(C_TerrorPlayer* pLocal, C_TerrorPlayer* pSpecial, const char* const szName)
+{
+	if (pSpecial->deadflag())
+		return;
+
+	if (Vars::Specials.m_bArrows)
+		DrawArrow(pLocal->WorldSpaceCenter(), pSpecial->WorldSpaceCenter(), g_clrInfected);
+
+	int x, y, w, h;
+
+	if (!GetBounds(pSpecial, x, y, w, h))
+		return;
+
+	DrawLinesAndBox(pSpecial, x, y, w, h, Vars::Specials.m_nLines, Vars::Specials.m_nBox, g_clrInfected);
+
+	if (Vars::Specials.m_bName)
+		DrawName(x, y, w, { 255, 255, 255, 255 }, szName);
+
+	int nTextY = y;
+	DrawHealth(x, y, w, h, Vars::Specials.m_nHealth, pSpecial->GetActualHealth(), pSpecial->GetMaxHealth(), nTextY);
+}
+
+void CFeatures_ESP::RenderWitch(C_TerrorPlayer* pLocal, C_Witch* pWitch, const char* const szName)
+{
+	//Every animation after this one is her dying
+	constexpr int nLastAliveSequence = 70;
+
+	if ((pWitch->GetSolidFlags() & FSOLID_NOT_SOLID) || pWitch->m_nSequence() > nLastAliveSequence)
+		return;
+
+	if (Vars::Witches.m_bArrows)
+		DrawArrow(pLocal->WorldSpaceCenter(), pWitch->WorldSpaceCenter(), g_clrInfected);
+
+	int x, y, w, h;
+
+	if (!GetBounds(pWitch, x, y, w, h))
+		return;
+
+	DrawLinesAndBox(pWitch, x, y, w, h, Vars::Witches.m_nLines, Vars::Witches.m_nBox, g_clrInfected);
+
+	if (Vars::Witches.m_bName)
+		DrawName(x, y, w, { 255, 255, 255, 255 }, szName);
+
+	int nTextY = y;
+
+	if (Vars::Witches.m_bConditions && pWitch->m_rage() >= 1.0f)
+		DrawCondition(x + w, nTextY, L"HOES MAD");
+}
+
+void CFeatures_ESP::RenderItem(C_BaseEntity* pItem, const int nMode, const wchar_t* const szName, const Color& clr)
+{
+	int x, y, w, h;
+
+	if (!GetBounds(pItem, x, y, w, h))
+		return;
+
+	if (nMode == Vars::ITEMS_NAME)
+	{
+		G::Draw.String(EFonts::ESP, x + (w / 2), y + (h / 2), clr, TXT_CENTERXY, szName);
+		return;
+	}
+
+	DrawLinesAndBox(pItem, x, y, w, h, Vars::LINES_OFF, (nMode == Vars::ITEMS_2D) ? Vars::BOX_2D : Vars::BOX_3D, clr);
+	G::Draw.String(EFonts::ESP, x + (w / 2), y - 2, clr, TXT_TOP | TXT_CENTERX, szName);
 }
 
 bool CFeatures_ESP::ShouldDrawItem(const int nID)
@@ -163,6 +284,68 @@ bool CFeatures_ESP::ShouldDrawItem(const int nID)
 		default:
 			return true;
 	}
+}
+
+void CFeatures_ESP::DrawLinesAndBox(C_BaseEntity* pBaseEntity, const int x, const int y, const int w, const int h, const int nLines, const int nBox, const Color& clr)
+{
+	if (nLines != Vars::LINES_OFF)
+		DrawLineTo(pBaseEntity->GetAbsOrigin(), nLines, clr);
+
+	if (nBox == Vars::BOX_2D)
+		DrawBox2D(x, y, w, h, clr);
+	else if (nBox == Vars::BOX_3D)
+		DrawBox3D(pBaseEntity, clr);
+}
+
+void CFeatures_ESP::DrawHealth(const int x, const int y, const int w, const int h, const int nMode, const int nHealth, const int nMaxHealth, int& nTextY)
+{
+	if (nMode == Vars::HEALTH_BAR || nMode == Vars::HEALTH_BOTH)
+		DrawHealthBar(x - 7, y, h, nHealth, nMaxHealth);
+
+	if (nMaxHealth > 0 && (nMode == Vars::HEALTH_TEXT || nMode == Vars::HEALTH_BOTH))
+	{
+		G::Draw.String(EFonts::ESP, x + w + 4, nTextY, G::Util.GetHealthColor(nHealth, nMaxHealth), TXT_DEFAULT, L"%i / %ihp", nHealth, nMaxHealth);
+		nTextY += G::Draw.GetFontHeight(EFonts::ESP);
+	}
+}
+
+void CFeatures_ESP::DrawName(const int x, const int y, const int w, const Color& clr, const char* const szName)
+{
+	G::Draw.String(EFonts::ESP_NAME, x + (w / 2), y - 2, clr, TXT_TOP | TXT_CENTERX, "%s", szName);
+}
+
+void CFeatures_ESP::DrawCondition(const int x, int& y, const wchar_t* const szName)
+{
+	G::Draw.String(EFonts::ESP, x + 4, y, { 230, 255, 110, 255 }, TXT_DEFAULT, szName);
+	y += G::Draw.GetFontHeight(EFonts::ESP);
+}
+
+void CFeatures_ESP::DrawArrow(const Vector& vFrom, const Vector& vTo, const Color& clr)
+{
+	if (vFrom.DistTo(vTo) > static_cast<float>(Vars::ESP.m_nArrowDistance))
+		return;
+
+	const float flScreenW = static_cast<float>(G::Draw.m_nScreenW);
+	const float flScreenH = static_cast<float>(G::Draw.m_nScreenH);
+
+	//The position is still usable when it's behind us, it just ends up far outside of the screen
+	Vector vScreen;
+	const bool bInFront = G::Util.W2S(vTo, vScreen);
+
+	if (bInFront && vScreen.x >= 0.0f && vScreen.x <= flScreenW && vScreen.y >= 0.0f && vScreen.y <= flScreenH)
+		return;
+
+	const float flAngle = ::atan2f((flScreenH * 0.5f) - vScreen.y, (flScreenW * 0.5f) - vScreen.x);
+	const float flRadius = static_cast<float>(Vars::ESP.m_nArrowRadius);
+
+	const float x = (flScreenW * 0.5f) - (::cosf(flAngle) * flRadius);
+	const float y = (flScreenH * 0.5f) - (::sinf(flAngle) * flRadius);
+
+	//Points to the left until it's rotated
+	Vector2D vTriangle[3] = { { x + 10.0f, y + 10.0f }, { x - 8.0f, y }, { x + 10.0f, y - 10.0f } };
+
+	U::Math.RotateTriangle(vTriangle, flAngle * 57.2957795f);
+	G::Draw.Triangle(vTriangle, clr);
 }
 
 void CFeatures_ESP::DrawBox2D(const int x, const int y, const int w, const int h, const Color& clr)

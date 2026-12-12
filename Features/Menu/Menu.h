@@ -52,7 +52,10 @@ private:
 	void PageCombat();
 	void PageMovement();
 	void PagePlayers();
+	void PageInfected();
+	void PageWitches();
 	void PageItems();
+	void PageESP();
 	void PageView();
 	void PageSettings();
 

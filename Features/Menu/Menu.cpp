@@ -108,7 +108,10 @@ const std::vector<CFeatures_Menu::Section_t>& CFeatures_Menu::GetSections() cons
 		} },
 		{ "Visuals", MenuIcons::Eye, {
 			{ "Players", &CFeatures_Menu::PagePlayers },
+			{ "Infected", &CFeatures_Menu::PageInfected },
+			{ "Witches", &CFeatures_Menu::PageWitches },
 			{ "Items", &CFeatures_Menu::PageItems },
+			{ "General", &CFeatures_Menu::PageESP },
 			{ "View", &CFeatures_Menu::PageView }
 		} },
 		{ "Movement", MenuIcons::Bolt, {
@@ -123,6 +126,11 @@ const std::vector<CFeatures_Menu::Section_t>& CFeatures_Menu::GetSections() cons
 }
 
 #pragma region Pages
+
+static const char* const szHealth[] = { "Off", "Text", "Bar", "Text & bar" };
+static const char* const szBox[] = { "Off", "2D", "3D" };
+static const char* const szLines[] = { "Off", "Bottom", "Top", "Center" };
+static const char* const szItems[] = { "Off", "Name", "Name + 2D box", "Name + 3D box" };
 
 void CFeatures_Menu::PageCombat()
 {
@@ -148,9 +156,6 @@ void CFeatures_Menu::PageMovement()
 void CFeatures_Menu::PagePlayers()
 {
 	static const char* const szTeams[] = { "Everyone", "Survivors", "Infected" };
-	static const char* const szHealth[] = { "Off", "Text", "Bar", "Text & bar" };
-	static const char* const szBox[] = { "Off", "2D", "3D" };
-	static const char* const szLines[] = { "Off", "Bottom", "Top", "Center" };
 
 	BeginGroup("General", 0, (Layout::RowH * 2) + Layout::ComboH);
 	Checkbox("Enabled", Vars::Players.m_bEnabled);
@@ -165,17 +170,63 @@ void CFeatures_Menu::PagePlayers()
 	Checkbox("Name", Vars::Players.m_bName);
 	Checkbox("Weapon", Vars::Players.m_bWeapon);
 	Checkbox("Conditions", Vars::Players.m_bConditions);
+	Checkbox("Offscreen arrows", Vars::Players.m_bArrows);
 	Combobox("Health", Vars::Players.m_nHealth, szHealth, 4);
 	Combobox("Box", Vars::Players.m_nBox, szBox, 3);
 	Combobox("Lines", Vars::Players.m_nLines, szLines, 4);
+}
+
+void CFeatures_Menu::PageInfected()
+{
+	BeginGroup("Common infected", 0);
+	Checkbox("Enabled", Vars::Commons.m_bEnabled);
+	Checkbox("Name", Vars::Commons.m_bName);
+	Checkbox("Conditions", Vars::Commons.m_bConditions);
+	Checkbox("Offscreen arrows", Vars::Commons.m_bArrows);
+	Combobox("Box", Vars::Commons.m_nBox, szBox, 3);
+	Combobox("Lines", Vars::Commons.m_nLines, szLines, 4);
+
+	BeginGroup("Special infected", 1);
+	Checkbox("Enabled", Vars::Specials.m_bEnabled);
+	Checkbox("Name", Vars::Specials.m_bName);
+	Checkbox("Offscreen arrows", Vars::Specials.m_bArrows);
+	Combobox("Health", Vars::Specials.m_nHealth, szHealth, 4);
+	Combobox("Box", Vars::Specials.m_nBox, szBox, 3);
+	Combobox("Lines", Vars::Specials.m_nLines, szLines, 4);
+}
+
+void CFeatures_Menu::PageWitches()
+{
+	BeginGroup("General", 0);
+	Checkbox("Enabled", Vars::Witches.m_bEnabled);
+	Checkbox("Name", Vars::Witches.m_bName);
+	Checkbox("Conditions", Vars::Witches.m_bConditions);
+
+	BeginGroup("Details", 1);
+	Checkbox("Offscreen arrows", Vars::Witches.m_bArrows);
+	Combobox("Box", Vars::Witches.m_nBox, szBox, 3);
+	Combobox("Lines", Vars::Witches.m_nLines, szLines, 4);
+}
+
+void CFeatures_Menu::PageESP()
+{
+	BeginGroup("ESP", 0);
+	Checkbox("Enabled", Vars::ESP.m_bEnabled);
+
+	BeginGroup("Offscreen arrows", 1);
+	Slider("Radius", Vars::ESP.m_nArrowRadius, 30, 350);
+	Slider("Max. distance", Vars::ESP.m_nArrowDistance, 100, 2500);
 }
 
 void CFeatures_Menu::PageItems()
 {
 	BeginGroup("General", 0);
 	Checkbox("Enabled", Vars::Items.m_bEnabled);
+	Checkbox("Active throwables", Vars::Items.m_bActiveThrowables);
+	Combobox("Weapon spawns", Vars::Items.m_nWeapons, szItems, 4);
+	Combobox("Ammo piles", Vars::Items.m_nAmmo, szItems, 4);
 
-	BeginGroup("Types", 1);
+	BeginGroup("Weapon types", 1);
 	Checkbox("Guns", Vars::Items.m_bGuns);
 	Checkbox("Healing", Vars::Items.m_bHealing);
 	Checkbox("Throwables", Vars::Items.m_bThrowables);

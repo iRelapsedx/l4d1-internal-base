@@ -31,6 +31,13 @@ namespace Vars
 		LINES_CENTER
 	};
 
+	enum EItems {
+		ITEMS_OFF = 0,
+		ITEMS_NAME,
+		ITEMS_2D,
+		ITEMS_3D
+	};
+
 	struct NoSpread_t {
 		bool m_bEnabled = true;
 		bool m_bSpread = true;
@@ -49,6 +56,12 @@ namespace Vars
 		int m_nExtraMoves = 5;
 	};
 
+	struct ESP_t {
+		bool m_bEnabled = true;
+		int m_nArrowRadius = 100;
+		int m_nArrowDistance = 1000;
+	};
+
 	struct Players_t {
 		bool m_bEnabled = true;
 		bool m_bIgnoreTeam = false;
@@ -59,12 +72,43 @@ namespace Vars
 		int m_nHealth = HEALTH_BAR;
 		int m_nBox = BOX_OFF;
 		int m_nLines = LINES_OFF;
+		bool m_bArrows = false;
 		Color m_clrName = { 255, 255, 255, 255 };
 		Color m_clrWeapon = { 204, 204, 204, 255 };
 	};
 
+	struct Commons_t {
+		bool m_bEnabled = true;
+		bool m_bName = true;
+		bool m_bConditions = true;
+		int m_nBox = BOX_OFF;
+		int m_nLines = LINES_OFF;
+		bool m_bArrows = false;
+	};
+
+	struct Specials_t {
+		bool m_bEnabled = true;
+		bool m_bName = true;
+		int m_nHealth = HEALTH_BAR;
+		int m_nBox = BOX_OFF;
+		int m_nLines = LINES_BOTTOM;
+		bool m_bArrows = true;
+	};
+
+	struct Witches_t {
+		bool m_bEnabled = true;
+		bool m_bName = true;
+		bool m_bConditions = true;
+		int m_nBox = BOX_OFF;
+		int m_nLines = LINES_OFF;
+		bool m_bArrows = true;
+	};
+
 	struct Items_t {
 		bool m_bEnabled = true;
+		int m_nWeapons = ITEMS_NAME;
+		int m_nAmmo = ITEMS_NAME;
+		bool m_bActiveThrowables = true;
 		bool m_bGuns = true;
 		bool m_bHealing = true;
 		bool m_bThrowables = true;
@@ -84,7 +128,11 @@ namespace Vars
 	inline NoSpread_t NoSpread;
 	inline Movement_t Movement;
 	inline Speed_t Speed;
+	inline ESP_t ESP;
 	inline Players_t Players;
+	inline Commons_t Commons;
+	inline Specials_t Specials;
+	inline Witches_t Witches;
 	inline Items_t Items;
 	inline View_t View;
 	inline Menu_t Menu;
