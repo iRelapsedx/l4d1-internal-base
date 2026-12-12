@@ -108,7 +108,8 @@ const std::vector<CFeatures_Menu::Section_t>& CFeatures_Menu::GetSections() cons
 		} },
 		{ "Visuals", MenuIcons::Eye, {
 			{ "Players", &CFeatures_Menu::PagePlayers },
-			{ "Items", &CFeatures_Menu::PageItems }
+			{ "Items", &CFeatures_Menu::PageItems },
+			{ "View", &CFeatures_Menu::PageView }
 		} },
 		{ "Settings", MenuIcons::Gear, {
 			{ "Settings", &CFeatures_Menu::PageSettings }
@@ -160,6 +161,16 @@ void CFeatures_Menu::PageItems()
 	Checkbox("Guns", Vars::Items.m_bGuns);
 	Checkbox("Healing", Vars::Items.m_bHealing);
 	Checkbox("Throwables", Vars::Items.m_bThrowables);
+}
+
+void CFeatures_Menu::PageView()
+{
+	BeginGroup("General", 0);
+	Checkbox("Remove visual recoil", Vars::View.m_bNoVisualRecoil);
+
+	BeginGroup("Viewmodel FOV", 1);
+	Checkbox("Enabled", Vars::View.m_bViewmodelFOV);
+	Slider("Amount", Vars::View.m_nViewmodelFOV, 1, 200);
 }
 
 void CFeatures_Menu::PageSettings()

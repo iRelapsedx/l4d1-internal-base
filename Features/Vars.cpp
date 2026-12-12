@@ -6,5 +6,6 @@ void Vars::Reset()
 	Speed = { };
 	Players = { };
 	Items = { };
+	View = { };
 	Menu = { };
 }

@@ -1,5 +1,7 @@
 #include "TerrorClientMode.h"
 
+#include "../../Features/Vars.h"
+
 using namespace Hooks;
 
 void __fastcall TerrorClientMode::DoPostScreenSpaceEffects::Detour(void* ecx, void* edx, const void* pSetup)
@@ -15,6 +17,9 @@ void __fastcall TerrorClientMode::ApplyEntityGlowEffects::Detour(void* ecx, void
 
 float __fastcall TerrorClientMode::GetViewModelFOV::Detour(void* ecx, void* edx)
 {
+	if (Vars::View.m_bViewmodelFOV)
+		return static_cast<float>(Vars::View.m_nViewmodelFOV);
+
 	return Func.Original<FN>()(ecx, edx);
 }
 

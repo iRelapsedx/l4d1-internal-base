@@ -6,7 +6,7 @@ using namespace Hooks;
 
 void __fastcall BasePlayer::CalcPlayerView::Detour(C_BasePlayer* pThis, void* edx, Vector& eyeOrigin, Vector& eyeAngles, float& fov)
 {
-	if (pThis)
+	if (pThis && Vars::View.m_bNoVisualRecoil)
 	{
 		//Remove visual recoil
 

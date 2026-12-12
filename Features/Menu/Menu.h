@@ -52,6 +52,7 @@ private:
 	void PageCombat();
 	void PagePlayers();
 	void PageItems();
+	void PageView();
 	void PageSettings();
 
 	//Layout

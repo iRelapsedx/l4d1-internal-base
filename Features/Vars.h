@@ -40,6 +40,12 @@ namespace Vars
 		bool m_bThrowables = true;
 	};
 
+	struct View_t {
+		bool m_bNoVisualRecoil = true;
+		bool m_bViewmodelFOV = true;
+		int m_nViewmodelFOV = 100;
+	};
+
 	struct Menu_t {
 		int m_nKey = VK_INSERT;
 		Color m_clrAccent = { 220, 104, 48, 255 };
@@ -49,6 +55,7 @@ namespace Vars
 	inline Speed_t Speed;
 	inline Players_t Players;
 	inline Items_t Items;
+	inline View_t View;
 	inline Menu_t Menu;
 
 	void Reset();
