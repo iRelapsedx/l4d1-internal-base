@@ -148,19 +148,26 @@ void CFeatures_Menu::PageMovement()
 void CFeatures_Menu::PagePlayers()
 {
 	static const char* const szTeams[] = { "Everyone", "Survivors", "Infected" };
+	static const char* const szHealth[] = { "Off", "Text", "Bar", "Text & bar" };
+	static const char* const szBox[] = { "Off", "2D", "3D" };
+	static const char* const szLines[] = { "Off", "Bottom", "Top", "Center" };
 
-	BeginGroup("General", 0);
+	BeginGroup("General", 0, (Layout::RowH * 2) + Layout::ComboH);
 	Checkbox("Enabled", Vars::Players.m_bEnabled);
+	Checkbox("Ignore team", Vars::Players.m_bIgnoreTeam);
 	Combobox("Teams", Vars::Players.m_nTeams, szTeams, 3);
 
-	BeginGroup("Details", 1, Layout::RowH * 3);
-	Checkbox("Name", Vars::Players.m_bName);
-	Checkbox("Health", Vars::Players.m_bHealth);
-	Checkbox("Weapon", Vars::Players.m_bWeapon);
-
-	BeginGroup("Colors", 1);
+	BeginGroup("Colors", 0);
 	Colorpicker("Name", Vars::Players.m_clrName);
 	Colorpicker("Weapon", Vars::Players.m_clrWeapon);
+
+	BeginGroup("Details", 1);
+	Checkbox("Name", Vars::Players.m_bName);
+	Checkbox("Weapon", Vars::Players.m_bWeapon);
+	Checkbox("Conditions", Vars::Players.m_bConditions);
+	Combobox("Health", Vars::Players.m_nHealth, szHealth, 4);
+	Combobox("Box", Vars::Players.m_nBox, szBox, 3);
+	Combobox("Lines", Vars::Players.m_nLines, szLines, 4);
 }
 
 void CFeatures_Menu::PageItems()
@@ -461,6 +468,10 @@ void CFeatures_Menu::Combobox(const char* szLabel, int& nValue, const char* cons
 		m_Popup.m_pSelected = &nValue;
 		m_Popup.m_pItems = pItems;
 		m_Popup.m_nItems = nItems;
+
+		//Open upwards if there's no room below
+		if (m_Popup.y + m_Popup.h > G::Draw.m_nScreenH)
+			m_Popup.y = y - 2 - m_Popup.h;
 	}
 
 	const bool bOpen = (m_Popup.m_nType == EPopup::COMBO && m_Popup.m_pSelected == &nValue);

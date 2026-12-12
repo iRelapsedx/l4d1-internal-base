@@ -11,6 +11,26 @@ namespace Vars
 		TEAMS_INFECTED
 	};
 
+	enum EBox {
+		BOX_OFF = 0,
+		BOX_2D,
+		BOX_3D
+	};
+
+	enum EHealth {
+		HEALTH_OFF = 0,
+		HEALTH_TEXT,
+		HEALTH_BAR,
+		HEALTH_BOTH
+	};
+
+	enum ELines {
+		LINES_OFF = 0,
+		LINES_BOTTOM,
+		LINES_TOP,
+		LINES_CENTER
+	};
+
 	struct NoSpread_t {
 		bool m_bEnabled = true;
 		bool m_bSpread = true;
@@ -31,10 +51,14 @@ namespace Vars
 
 	struct Players_t {
 		bool m_bEnabled = true;
+		bool m_bIgnoreTeam = false;
 		int m_nTeams = TEAMS_BOTH;
 		bool m_bName = true;
-		bool m_bHealth = true;
 		bool m_bWeapon = true;
+		bool m_bConditions = true;
+		int m_nHealth = HEALTH_BAR;
+		int m_nBox = BOX_OFF;
+		int m_nLines = LINES_OFF;
 		Color m_clrName = { 255, 255, 255, 255 };
 		Color m_clrWeapon = { 204, 204, 204, 255 };
 	};
