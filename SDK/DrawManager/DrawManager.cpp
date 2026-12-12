@@ -11,6 +11,10 @@ void CGlobal_DrawManager::Init()
 	m_Fonts[EFonts::MENU_VERDANA]  = { "Verdana",   12, FW_DONTCARE, EFontFlags::FONTFLAG_OUTLINE };
 	m_Fonts[EFonts::MENU_ARIAL]    = { "Arial",     12, FW_DONTCARE, EFontFlags::FONTFLAG_OUTLINE };
 	m_Fonts[EFonts::MENU_TAB]      = { "Verdana",   30, FW_HEAVY   , EFontFlags::FONTFLAG_OUTLINE | EFontFlags::FONTFLAG_ANTIALIAS };
+	m_Fonts[EFonts::MENU_LOGO]     = { "Segoe UI",  22, FW_BOLD    , EFontFlags::FONTFLAG_ANTIALIAS };
+	m_Fonts[EFonts::MENU_NAV]      = { "Segoe UI",  19, FW_SEMIBOLD, EFontFlags::FONTFLAG_ANTIALIAS };
+	m_Fonts[EFonts::MENU_BOLD]     = { "Segoe UI",  17, FW_SEMIBOLD, EFontFlags::FONTFLAG_ANTIALIAS };
+	m_Fonts[EFonts::MENU_ITEM]     = { "Segoe UI",  17, FW_NORMAL  , EFontFlags::FONTFLAG_ANTIALIAS };
 
 	for (std::pair<const EFonts, CFont>& f : m_Fonts)
 		I::MatSystemSurface->SetFontGlyphSet(f.second.m_hFont = I::MatSystemSurface->CreateFont(), f.second.m_szName, f.second.m_nTall, f.second.m_nWeight, 0, 0, f.second.m_nFlags);
@@ -156,6 +160,14 @@ void CGlobal_DrawManager::Circle(const int x, const int y, const int radius, con
 int CGlobal_DrawManager::GetFontHeight(const EFonts& font) const
 {
 	return m_Fonts.at(font).m_nTall;
+}
+
+void CGlobal_DrawManager::GetTextSize(const EFonts& font, const char* const str, int& w, int& h) const
+{
+	wchar_t wstr[1024] = { '\0' };
+	wsprintfW(wstr, L"%hs", str);
+
+	I::MatSystemSurface->GetTextSize(m_Fonts.at(font).m_hFont, wstr, w, h);
 }
 
 void CGlobal_DrawManager::Triangle(Vector2D* v, const Color clr)

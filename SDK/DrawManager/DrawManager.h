@@ -19,6 +19,10 @@ enum class EFonts {
 	MENU_VERDANA,
 	MENU_ARIAL,
 	MENU_TAB,
+	MENU_LOGO,
+	MENU_NAV,
+	MENU_BOLD,
+	MENU_ITEM,
 	FONT_LAST
 };
 
@@ -53,6 +57,7 @@ public:
 
 public:
 	int GetFontHeight(const EFonts& font) const;
+	void GetTextSize(const EFonts& font, const char* const str, int& w, int& h) const;
 
 private:
 	std::map<EFonts, CFont> m_Fonts = { };

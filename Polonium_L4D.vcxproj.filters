@@ -5,6 +5,7 @@
     <ClCompile Include="Entry\Entry.cpp" />
     <ClCompile Include="Features\ESP\ESP.cpp" />
     <ClCompile Include="Features\Vars.cpp" />
+    <ClCompile Include="Features\Menu\Menu.cpp" />
     <ClCompile Include="Hooks\Hooks.cpp" />
     <ClCompile Include="Hooks\Client\Client.cpp" />
     <ClCompile Include="Hooks\VGuiPanel\VGuiPanel.cpp" />
@@ -47,6 +48,8 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Features\Vars.h" />
+    <ClInclude Include="Features\Menu\Menu.h" />
+    <ClInclude Include="Features\Menu\MenuIcons.h" />
     <ClInclude Include="Features\ESP\ESP.h" />
     <ClInclude Include="Hooks\Hooks.h" />
     <ClInclude Include="Hooks\Client\Client.h" />

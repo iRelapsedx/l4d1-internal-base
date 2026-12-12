@@ -8,9 +8,9 @@ void __cdecl CL_Main::CL_Move::Detour(float accumulated_extra_samples, bool bFin
 {
 	Func.Original<FN>()(accumulated_extra_samples, bFinalTick);
 
-	if (I::EngineClient->IsInGame() && GetAsyncKeyState(VK_XBUTTON1))
+	if (Vars::Speed.m_bEnabled && I::EngineClient->IsInGame() && GetAsyncKeyState(Vars::Speed.m_nKey))
 	{
-		for (int n = 0; n < 5; n++)
+		for (int n = 0; n < Vars::Speed.m_nExtraMoves; n++)
 			Func.Original<FN>()(accumulated_extra_samples, bFinalTick);
 	}
 }

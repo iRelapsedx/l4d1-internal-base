@@ -6,10 +6,11 @@ void CFeatures_NoSpread::Run(C_TerrorPlayer* pLocal, C_TerrorWeapon* pWeapon, CU
 {
 	static const auto pfSharedRandomFloat = reinterpret_cast<float(*)(const char*, float, float, int)>(U::Offsets.m_dwSharedRandomFloat);
 
-	if (!ShouldRun(pLocal, pWeapon, pCmd))
+	if (!Vars::NoSpread.m_bEnabled || !ShouldRun(pLocal, pWeapon, pCmd))
 		return;
 
 	//Remove spread from viewangles
+	if (Vars::NoSpread.m_bSpread)
 	{
 		C_TerrorGun* pGun = pWeapon->As<C_TerrorGun*>();
 
@@ -32,7 +33,8 @@ void CFeatures_NoSpread::Run(C_TerrorPlayer* pLocal, C_TerrorWeapon* pWeapon, CU
 	}
 
 	//Remove punch from viewangles
-	pCmd->viewangles -= pLocal->m_vecPunchAngle();
+	if (Vars::NoSpread.m_bPunch)
+		pCmd->viewangles -= pLocal->m_vecPunchAngle();
 }
 
 bool CFeatures_NoSpread::ShouldRun(C_TerrorPlayer* pLocal, C_TerrorWeapon* pWeapon, CUserCmd* pCmd)

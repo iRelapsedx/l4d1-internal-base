@@ -1,0 +1,878 @@
+#include "Menu.h"
+
+#include "MenuIcons.h"
+#include "../Vars.h"
+
+namespace Layout
+{
+	constexpr int SidebarW = 176;
+	constexpr int ContentW = 485;
+	constexpr int Gap = 9;
+	constexpr int TotalW = SidebarW + Gap + ContentW;
+	constexpr int TotalH = 478;
+	constexpr int HeaderH = 42;
+
+	constexpr int NavRowH = 39;
+	constexpr int NavPageH = 24;
+
+	constexpr int GroupW = 222;
+	constexpr int GroupHeaderH = 33;
+	constexpr int GroupPad = 13;
+	constexpr int GroupMargin = 15;
+
+	constexpr int RowH = 32;    //Checkbox, colorpicker and binder
+	constexpr int ComboH = 69;
+	constexpr int SliderH = 50;
+	constexpr int ButtonH = 42;
+
+	constexpr int ComboItemH = 26;
+
+	constexpr int PickerCell = 4;
+	constexpr int PickerW = 160;
+	constexpr int PickerH = 100;
+	constexpr int PickerHueH = 12;
+	constexpr int PickerPad = 8;
+}
+
+namespace Theme
+{
+	static const Color Panel       = { 20, 20, 20, 250 };
+	static const Color Background  = { 16, 16, 16, 250 };
+	static const Color Group       = { 20, 20, 20, 255 };
+	static const Color GroupHeader = { 26, 26, 26, 255 };
+	static const Color Line        = { 43, 43, 43, 255 };
+	static const Color Separator   = { 28, 28, 28, 255 };
+	static const Color Control     = { 26, 26, 26, 255 };
+	static const Color ControlHot  = { 34, 34, 34, 255 };
+	static const Color Input       = { 14, 14, 14, 255 };
+	static const Color InputBorder = { 32, 32, 32, 255 };
+	static const Color Text        = { 240, 240, 240, 255 };
+	static const Color TextHot     = { 170, 170, 170, 255 };
+	static const Color TextMuted   = { 106, 106, 106, 255 };
+}
+
+//hue, saturation and value are all 0 - 1
+static Color HSVToColor(const float h, const float s, const float v)
+{
+	const float flSector = (h - ::floorf(h)) * 6.0f;
+	const int nSector = static_cast<int>(flSector);
+	const float f = flSector - static_cast<float>(nSector);
+
+	const int nV = static_cast<int>(v * 255.0f + 0.5f);
+	const int nP = static_cast<int>(v * (1.0f - s) * 255.0f + 0.5f);
+	const int nQ = static_cast<int>(v * (1.0f - s * f) * 255.0f + 0.5f);
+	const int nT = static_cast<int>(v * (1.0f - s * (1.0f - f)) * 255.0f + 0.5f);
+
+	switch (nSector)
+	{
+		case 0:  return { nV, nT, nP, 255 };
+		case 1:  return { nQ, nV, nP, 255 };
+		case 2:  return { nP, nV, nT, 255 };
+		case 3:  return { nP, nQ, nV, 255 };
+		case 4:  return { nT, nP, nV, 255 };
+		default: return { nV, nP, nQ, 255 };
+	}
+}
+
+static void ColorToHSV(const Color& clr, float& h, float& s, float& v)
+{
+	const float r = (clr.r() / 255.0f), g = (clr.g() / 255.0f), b = (clr.b() / 255.0f);
+	const float flMax = U::Math.Max(r, U::Math.Max(g, b));
+	const float flDelta = flMax - U::Math.Min(r, U::Math.Min(g, b));
+
+	h = 0.0f;
+	s = (flMax > 0.0f) ? (flDelta / flMax) : 0.0f;
+	v = flMax;
+
+	if (flDelta <= 0.0f)
+		return;
+
+	if (flMax == r)
+		h = (g - b) / flDelta;
+	else if (flMax == g)
+		h = 2.0f + (b - r) / flDelta;
+	else
+		h = 4.0f + (r - g) / flDelta;
+
+	h /= 6.0f;
+
+	if (h < 0.0f)
+		h += 1.0f;
+}
+
+const std::vector<CFeatures_Menu::Section_t>& CFeatures_Menu::GetSections() const
+{
+	static const std::vector<Section_t> vecSections = {
+		{ "Combat", MenuIcons::Skull, {
+			{ "Combat", &CFeatures_Menu::PageCombat }
+		} },
+		{ "Visuals", MenuIcons::Eye, {
+			{ "Players", &CFeatures_Menu::PagePlayers },
+			{ "Items", &CFeatures_Menu::PageItems }
+		} },
+		{ "Settings", MenuIcons::Gear, {
+			{ "Settings", &CFeatures_Menu::PageSettings }
+		} }
+	};
+
+	return vecSections;
+}
+
+#pragma region Pages
+
+void CFeatures_Menu::PageCombat()
+{
+	BeginGroup("No-spread", 0);
+	Checkbox("Enabled", Vars::NoSpread.m_bEnabled);
+	Checkbox("Remove spread", Vars::NoSpread.m_bSpread);
+	Checkbox("Remove recoil", Vars::NoSpread.m_bPunch);
+
+	BeginGroup("Speed", 1);
+	Checkbox("Enabled", Vars::Speed.m_bEnabled);
+	Binder("Hold key", Vars::Speed.m_nKey);
+	Slider("Extra moves", Vars::Speed.m_nExtraMoves, 1, 5);
+}
+
+void CFeatures_Menu::PagePlayers()
+{
+	static const char* const szTeams[] = { "Everyone", "Survivors", "Infected" };
+
+	BeginGroup("General", 0);
+	Checkbox("Enabled", Vars::Players.m_bEnabled);
+	Combobox("Teams", Vars::Players.m_nTeams, szTeams, 3);
+
+	BeginGroup("Details", 1, Layout::RowH * 3);
+	Checkbox("Name", Vars::Players.m_bName);
+	Checkbox("Health", Vars::Players.m_bHealth);
+	Checkbox("Weapon", Vars::Players.m_bWeapon);
+
+	BeginGroup("Colors", 1);
+	Colorpicker("Name", Vars::Players.m_clrName);
+	Colorpicker("Weapon", Vars::Players.m_clrWeapon);
+}
+
+void CFeatures_Menu::PageItems()
+{
+	BeginGroup("General", 0);
+	Checkbox("Enabled", Vars::Items.m_bEnabled);
+
+	BeginGroup("Types", 1);
+	Checkbox("Guns", Vars::Items.m_bGuns);
+	Checkbox("Healing", Vars::Items.m_bHealing);
+	Checkbox("Throwables", Vars::Items.m_bThrowables);
+}
+
+void CFeatures_Menu::PageSettings()
+{
+	BeginGroup("Menu", 0);
+	Binder("Menu key", Vars::Menu.m_nKey);
+	Colorpicker("Accent color", Vars::Menu.m_clrAccent);
+
+	BeginGroup("Defaults", 1);
+
+	if (Button("Reset everything"))
+		Vars::Reset();
+}
+
+#pragma endregion
+
+#pragma region Layout
+
+void CFeatures_Menu::Render()
+{
+	if (!m_bOpen)
+		return;
+
+	if (!m_bPlaced)
+	{
+		m_nX = (G::Draw.m_nScreenW - Layout::TotalW) / 2;
+		m_nY = (G::Draw.m_nScreenH - Layout::TotalH) / 2;
+		m_bPlaced = true;
+	}
+
+	if (m_pActive == this)
+	{
+		m_nX = m_nMouseX - m_nDragX;
+		m_nY = m_nMouseY - m_nDragY;
+	}
+
+	m_nX = U::Math.Max(0, U::Math.Min(m_nX, G::Draw.m_nScreenW - Layout::TotalW));
+	m_nY = U::Math.Max(0, U::Math.Min(m_nY, G::Draw.m_nScreenH - Layout::TotalH));
+
+	Sidebar();
+	Content();
+
+	//Both headers act as a title bar
+	if (IsClicked(m_nX, m_nY, Layout::TotalW, Layout::HeaderH))
+	{
+		m_pActive = this;
+		m_nDragX = m_nMouseX - m_nX;
+		m_nDragY = m_nMouseY - m_nY;
+	}
+
+	Popup();
+
+	m_bMousePressed = false;
+
+	if (!m_bMouseDown)
+		m_pActive = nullptr;
+}
+
+void CFeatures_Menu::Sidebar()
+{
+	using namespace Layout;
+
+	const Color clrAccent = Vars::Menu.m_clrAccent;
+
+	RoundedRect(m_nX, m_nY, SidebarW, TotalH, Theme::Panel);
+	Text(EFonts::MENU_LOGO, m_nX + (SidebarW / 2), m_nY + 20, clrAccent, TXT_CENTERXY, "POLONIUM");
+	G::Draw.Rect(m_nX, m_nY + HeaderH - 2, SidebarW, 2, clrAccent);
+
+	const std::vector<Section_t>& vecSections = GetSections();
+	int y = m_nY + HeaderH;
+
+	for (int n = 0; n < static_cast<int>(vecSections.size()); n++)
+	{
+		const Section_t& Section = vecSections[n];
+		const bool bDropdown = (Section.m_vecPages.size() > 1u);
+
+		if (IsClicked(m_nX, y, SidebarW, NavRowH))
+		{
+			if (bDropdown && n == m_nExpanded)
+			{
+				m_nExpanded = -1;
+			}
+			else
+			{
+				m_nExpanded = n;
+
+				if (n != m_nSection)
+				{
+					m_nSection = n;
+					m_nPage = 0;
+				}
+			}
+		}
+
+		const bool bExpanded = (bDropdown && n == m_nExpanded);
+		const Color clrSection = (n == m_nSection) ? Theme::Text : (IsHovered(m_nX, y, SidebarW, NavRowH) ? Theme::TextHot : Theme::TextMuted);
+
+		Icon(Section.m_pIcon, m_nX + 13, y + 12, clrSection);
+		Text(EFonts::MENU_NAV, m_nX + 40, y + (NavRowH / 2), clrSection, TXT_CENTERY, Section.m_szName);
+
+		if (bDropdown)
+			Icon(bExpanded ? MenuIcons::ChevronUp : MenuIcons::ChevronDown, m_nX + SidebarW - 29, y + 12, Theme::Text);
+
+		y += NavRowH;
+
+		if (bExpanded)
+		{
+			y -= 4;
+
+			for (int nPage = 0; nPage < static_cast<int>(Section.m_vecPages.size()); nPage++)
+			{
+				if (IsClicked(m_nX, y, SidebarW, NavPageH))
+				{
+					m_nSection = n;
+					m_nPage = nPage;
+				}
+
+				const bool bSelected = (n == m_nSection && nPage == m_nPage);
+				const Color clrPage = bSelected ? clrAccent : (IsHovered(m_nX, y, SidebarW, NavPageH) ? Theme::TextHot : Theme::TextMuted);
+
+				Text(EFonts::MENU_ITEM, m_nX + 40, y + (NavPageH / 2), clrPage, TXT_CENTERY, Section.m_vecPages[nPage].m_szName);
+				y += NavPageH;
+			}
+
+			y += 6;
+		}
+
+		G::Draw.Rect(m_nX + 14, y, SidebarW - 28, 1, Theme::Separator);
+	}
+
+	const int nFooterY = m_nY + TotalH - HeaderH;
+
+	G::Draw.Rect(m_nX, nFooterY, SidebarW, 1, Theme::Line);
+	Text(EFonts::MENU_ITEM, m_nX + 14, nFooterY + (HeaderH / 2), Theme::Text, TXT_CENTERY, "Show / hide");
+	Text(EFonts::MENU_ITEM, m_nX + SidebarW - 14, nFooterY + (HeaderH / 2), Theme::TextMuted, TXT_LEFT | TXT_CENTERY, GetKeyName(Vars::Menu.m_nKey).c_str());
+}
+
+void CFeatures_Menu::Content()
+{
+	using namespace Layout;
+
+	const Color clrAccent = Vars::Menu.m_clrAccent;
+	const Section_t& Section = GetSections()[m_nSection];
+	const Page_t& Page = Section.m_vecPages[m_nPage];
+	const int x = m_nX + SidebarW + Gap;
+
+	RoundedRect(x, m_nY, ContentW, TotalH, Theme::Background);
+	RoundedRect(x, m_nY, ContentW, HeaderH - 2, Theme::Panel);
+	G::Draw.Rect(x, m_nY + HeaderH - 2, ContentW, 2, clrAccent);
+
+	Icon(Section.m_pIcon, x + 13, m_nY + 12, Theme::Text);
+
+	if (Section.m_vecPages.size() > 1u)
+	{
+		int w = 0, h = 0;
+		G::Draw.GetTextSize(EFonts::MENU_NAV, Section.m_szName, w, h);
+
+		Text(EFonts::MENU_NAV, x + 40, m_nY + 20, Theme::TextMuted, TXT_CENTERY, Section.m_szName);
+		Icon(MenuIcons::ChevronRight, x + 40 + w + 2, m_nY + 12, Theme::Text);
+		Text(EFonts::MENU_NAV, x + 40 + w + 21, m_nY + 20, clrAccent, TXT_CENTERY, Page.m_szName);
+	}
+	else
+	{
+		Text(EFonts::MENU_NAV, x + 40, m_nY + 20, clrAccent, TXT_CENTERY, Page.m_szName);
+	}
+
+	m_nColumnY[0] = m_nColumnY[1] = m_nY + HeaderH + GroupMargin;
+
+	(this->*Page.m_pfDraw)();
+}
+
+void CFeatures_Menu::BeginGroup(const char* szTitle, int nColumn, int nContentH)
+{
+	using namespace Layout;
+
+	const int x = m_nX + SidebarW + Gap + GroupMargin + (nColumn * (ContentW - (GroupMargin * 2) - GroupW));
+	const int y = m_nColumnY[nColumn];
+	const int h = nContentH ? (GroupHeaderH + nContentH + 18) : (m_nY + TotalH - GroupMargin - y);
+
+	RoundedRect(x, y, GroupW, h, Theme::Group);
+	RoundedRect(x, y, GroupW, GroupHeaderH, Theme::GroupHeader);
+	G::Draw.Rect(x, y + GroupHeaderH - 3, GroupW, 2, Theme::GroupHeader);
+	G::Draw.Rect(x, y + GroupHeaderH - 1, GroupW, 1, Theme::Line);
+	Text(EFonts::MENU_BOLD, x + GroupPad, y + (GroupHeaderH / 2), Theme::Text, TXT_CENTERY, szTitle);
+
+	m_nColumnY[nColumn] += h + 10;
+
+	m_nCurX = x + GroupPad;
+	m_nCurY = y + GroupHeaderH + 9;
+	m_nCurW = GroupW - (GroupPad * 2);
+}
+
+#pragma endregion
+
+#pragma region Widgets
+
+void CFeatures_Menu::Checkbox(const char* szLabel, bool& bValue)
+{
+	constexpr int nSize = 18;
+
+	if (IsClicked(m_nCurX, m_nCurY, m_nCurW, Layout::RowH))
+		bValue = !bValue;
+
+	const bool bHovered = IsHovered(m_nCurX, m_nCurY, m_nCurW, Layout::RowH);
+	const int y = m_nCurY + ((Layout::RowH - nSize) / 2);
+
+	RoundedRect(m_nCurX, y, nSize, nSize, bValue ? Vars::Menu.m_clrAccent : (bHovered ? Theme::Line : Theme::InputBorder));
+
+	if (bValue)
+		Icon(MenuIcons::Check, m_nCurX + 1, y + 1, Theme::Text);
+	else
+		RoundedRect(m_nCurX + 1, y + 1, nSize - 2, nSize - 2, Theme::Input);
+
+	Text(EFonts::MENU_ITEM, m_nCurX + 24, m_nCurY + (Layout::RowH / 2), Theme::Text, TXT_CENTERY, szLabel);
+
+	m_nCurY += Layout::RowH;
+}
+
+void CFeatures_Menu::Slider(const char* szLabel, int& nValue, int nMin, int nMax)
+{
+	const int nMidY = m_nCurY + 33;
+	const int nTrackX = m_nCurX + 24;
+	const int nTrackW = m_nCurW - 48;
+	const int nPlusX = m_nCurX + m_nCurW - 16;
+
+	if (IsClicked(m_nCurX, nMidY - 8, 16, 16))
+		nValue--;
+
+	if (IsClicked(nPlusX, nMidY - 8, 16, 16))
+		nValue++;
+
+	if (IsClicked(nTrackX - 4, nMidY - 8, nTrackW + 8, 16))
+		m_pActive = &nValue;
+
+	if (m_pActive == &nValue)
+	{
+		const float flFraction = static_cast<float>(m_nMouseX - nTrackX) / static_cast<float>(nTrackW);
+		nValue = nMin + static_cast<int>(::floorf(flFraction * static_cast<float>(nMax - nMin) + 0.5f));
+	}
+
+	nValue = U::Math.Clamp(nValue, nMin, nMax);
+
+	char szValue[32] = { };
+	sprintf_s(szValue, "(%i)", nValue);
+
+	Text(EFonts::MENU_ITEM, m_nCurX, m_nCurY + 12, Theme::TextMuted, TXT_CENTERY, szLabel);
+	Text(EFonts::MENU_ITEM, m_nCurX + m_nCurW, m_nCurY + 12, Theme::Text, TXT_LEFT | TXT_CENTERY, szValue);
+
+	RoundedRect(m_nCurX, nMidY - 8, 16, 16, IsHovered(m_nCurX, nMidY - 8, 16, 16) ? Theme::ControlHot : Theme::Control);
+	G::Draw.Rect(m_nCurX + 5, nMidY - 1, 6, 2, Theme::Text);
+
+	RoundedRect(nPlusX, nMidY - 8, 16, 16, IsHovered(nPlusX, nMidY - 8, 16, 16) ? Theme::ControlHot : Theme::Control);
+	G::Draw.Rect(nPlusX + 5, nMidY - 1, 6, 2, Theme::Text);
+	G::Draw.Rect(nPlusX + 7, nMidY - 3, 2, 6, Theme::Text);
+
+	const int nFilled = (nTrackW * (nValue - nMin)) / (nMax - nMin);
+
+	G::Draw.Rect(nTrackX, nMidY - 2, nTrackW, 4, Theme::Input);
+	G::Draw.Rect(nTrackX, nMidY - 2, nFilled, 4, Vars::Menu.m_clrAccent);
+	Icon(MenuIcons::Dot, nTrackX + nFilled - 8, nMidY - 8, { 255, 255, 255, 255 });
+
+	m_nCurY += Layout::SliderH;
+}
+
+void CFeatures_Menu::Combobox(const char* szLabel, int& nValue, const char* const* pItems, int nItems)
+{
+	const int y = m_nCurY + 27;
+
+	if (IsClicked(m_nCurX, y, m_nCurW, 32))
+	{
+		m_Popup = { };
+		m_Popup.m_nType = EPopup::COMBO;
+		m_Popup.x = m_nCurX;
+		m_Popup.y = y + 34;
+		m_Popup.w = m_nCurW;
+		m_Popup.h = (nItems * Layout::ComboItemH) + 4;
+		m_Popup.m_pSelected = &nValue;
+		m_Popup.m_pItems = pItems;
+		m_Popup.m_nItems = nItems;
+	}
+
+	const bool bOpen = (m_Popup.m_nType == EPopup::COMBO && m_Popup.m_pSelected == &nValue);
+
+	Text(EFonts::MENU_ITEM, m_nCurX, m_nCurY + 12, Theme::TextMuted, TXT_CENTERY, szLabel);
+	RoundedRect(m_nCurX, y, m_nCurW, 32, (bOpen || IsHovered(m_nCurX, y, m_nCurW, 32)) ? Theme::ControlHot : Theme::Control);
+	Text(EFonts::MENU_ITEM, m_nCurX + 12, y + 16, Theme::Text, TXT_CENTERY, pItems[U::Math.Clamp(nValue, 0, nItems - 1)]);
+	Icon(bOpen ? MenuIcons::ChevronUp : MenuIcons::ChevronDown, m_nCurX + m_nCurW - 24, y + 8, Theme::TextMuted);
+
+	m_nCurY += Layout::ComboH;
+}
+
+void CFeatures_Menu::Colorpicker(const char* szLabel, Color& clrValue)
+{
+	constexpr int nSize = 18;
+
+	const int x = m_nCurX + m_nCurW - nSize;
+	const int y = m_nCurY + ((Layout::RowH - nSize) / 2);
+
+	if (IsClicked(m_nCurX, m_nCurY, m_nCurW, Layout::RowH))
+	{
+		m_Popup = { };
+		m_Popup.m_nType = EPopup::COLOR;
+		m_Popup.w = Layout::PickerW + (Layout::PickerPad * 2);
+		m_Popup.h = Layout::PickerH + Layout::PickerHueH + (Layout::PickerPad * 3);
+		m_Popup.x = x + nSize - m_Popup.w;
+		m_Popup.y = y + nSize + 6;
+		m_Popup.m_pColor = &clrValue;
+
+		ColorToHSV(clrValue, m_Popup.m_flHue, m_Popup.m_flSat, m_Popup.m_flVal);
+	}
+
+	Text(EFonts::MENU_ITEM, m_nCurX, m_nCurY + (Layout::RowH / 2), Theme::Text, TXT_CENTERY, szLabel);
+	RoundedRect(x, y, nSize, nSize, clrValue);
+
+	m_nCurY += Layout::RowH;
+}
+
+void CFeatures_Menu::Binder(const char* szLabel, int& nKey)
+{
+	const bool bBinding = (m_pBinding == &nKey);
+	const std::string strKey = bBinding ? "..." : GetKeyName(nKey);
+
+	int w = 0, h = 0;
+	G::Draw.GetTextSize(EFonts::MENU_ITEM, strKey.c_str(), w, h);
+	w = U::Math.Max(w + 12, 44);
+
+	const int x = m_nCurX + m_nCurW - w;
+	const int y = m_nCurY + 3;
+
+	if (IsClicked(x, y, w, 26))
+		m_pBinding = &nKey;
+
+	Text(EFonts::MENU_ITEM, m_nCurX, m_nCurY + (Layout::RowH / 2), Theme::Text, TXT_CENTERY, szLabel);
+	RoundedRect(x, y, w, 26, bBinding ? Vars::Menu.m_clrAccent : (IsHovered(x, y, w, 26) ? Theme::Line : Theme::InputBorder));
+	RoundedRect(x + 1, y + 1, w - 2, 24, Theme::Input);
+	Text(EFonts::MENU_ITEM, x + (w / 2), y + 13, Theme::Text, TXT_CENTERXY, strKey.c_str());
+
+	m_nCurY += Layout::RowH;
+}
+
+bool CFeatures_Menu::Button(const char* szLabel)
+{
+	const int y = m_nCurY + 5;
+	const bool bClicked = IsClicked(m_nCurX, y, m_nCurW, 32);
+
+	RoundedRect(m_nCurX, y, m_nCurW, 32, IsHovered(m_nCurX, y, m_nCurW, 32) ? Theme::ControlHot : Theme::Control);
+	Text(EFonts::MENU_ITEM, m_nCurX + (m_nCurW / 2), y + 16, Theme::Text, TXT_CENTERXY, szLabel);
+
+	m_nCurY += Layout::ButtonH;
+
+	return bClicked;
+}
+
+#pragma endregion
+
+#pragma region Popups
+
+void CFeatures_Menu::Popup()
+{
+	if (m_Popup.m_nType == EPopup::NONE)
+		return;
+
+	m_bInPopup = true;
+
+	if (m_bMousePressed && !IsInside(m_Popup.x, m_Popup.y, m_Popup.w, m_Popup.h))
+	{
+		m_Popup = { };
+	}
+	else
+	{
+		RoundedRect(m_Popup.x - 1, m_Popup.y - 1, m_Popup.w + 2, m_Popup.h + 2, Theme::Line);
+		RoundedRect(m_Popup.x, m_Popup.y, m_Popup.w, m_Popup.h, Theme::Control);
+
+		if (m_Popup.m_nType == EPopup::COMBO)
+			PopupCombo();
+		else
+			PopupColor();
+	}
+
+	m_bInPopup = false;
+}
+
+void CFeatures_Menu::PopupCombo()
+{
+	bool bClose = false;
+
+	for (int n = 0; n < m_Popup.m_nItems; n++)
+	{
+		const int y = m_Popup.y + 2 + (n * Layout::ComboItemH);
+
+		if (IsClicked(m_Popup.x, y, m_Popup.w, Layout::ComboItemH))
+		{
+			*m_Popup.m_pSelected = n;
+			bClose = true;
+		}
+
+		if (IsHovered(m_Popup.x, y, m_Popup.w, Layout::ComboItemH))
+			G::Draw.Rect(m_Popup.x, y, m_Popup.w, Layout::ComboItemH, Theme::ControlHot);
+
+		Text(EFonts::MENU_ITEM, m_Popup.x + 12, y + (Layout::ComboItemH / 2), (n == *m_Popup.m_pSelected) ? Vars::Menu.m_clrAccent : Theme::Text, TXT_CENTERY, m_Popup.m_pItems[n]);
+	}
+
+	if (bClose)
+		m_Popup = { };
+}
+
+void CFeatures_Menu::PopupColor()
+{
+	using namespace Layout;
+
+	const int x = m_Popup.x + PickerPad;
+	const int y = m_Popup.y + PickerPad;
+	const int nHueY = y + PickerH + PickerPad;
+
+	if (IsClicked(x, y, PickerW, PickerH))
+		m_pActive = &m_Popup.m_flSat;
+
+	if (IsClicked(x, nHueY, PickerW, PickerHueH))
+		m_pActive = &m_Popup.m_flHue;
+
+	const float flMouseX = U::Math.Clamp(static_cast<float>(m_nMouseX - x) / static_cast<float>(PickerW), 0.0f, 1.0f);
+	const float flMouseY = U::Math.Clamp(static_cast<float>(m_nMouseY - y) / static_cast<float>(PickerH), 0.0f, 1.0f);
+
+	if (m_pActive == &m_Popup.m_flSat)
+	{
+		m_Popup.m_flSat = flMouseX;
+		m_Popup.m_flVal = 1.0f - flMouseY;
+	}
+	else if (m_pActive == &m_Popup.m_flHue)
+	{
+		m_Popup.m_flHue = flMouseX;
+	}
+
+	if (m_pActive == &m_Popup.m_flSat || m_pActive == &m_Popup.m_flHue)
+		*m_Popup.m_pColor = HSVToColor(m_Popup.m_flHue, m_Popup.m_flSat, m_Popup.m_flVal);
+
+	//Saturation goes left to right, value bottom to top
+	for (int nCellY = 0; nCellY < PickerH; nCellY += PickerCell)
+	{
+		for (int nCellX = 0; nCellX < PickerW; nCellX += PickerCell)
+		{
+			const float flSat = static_cast<float>(nCellX) / static_cast<float>(PickerW - PickerCell);
+			const float flVal = 1.0f - (static_cast<float>(nCellY) / static_cast<float>(PickerH - PickerCell));
+
+			G::Draw.Rect(x + nCellX, y + nCellY, PickerCell, PickerCell, HSVToColor(m_Popup.m_flHue, flSat, flVal));
+		}
+	}
+
+	for (int nCellX = 0; nCellX < PickerW; nCellX += 2)
+		G::Draw.Rect(x + nCellX, nHueY, 2, PickerHueH, HSVToColor(static_cast<float>(nCellX) / static_cast<float>(PickerW), 1.0f, 1.0f));
+
+	//Markers
+	const int nMarkerX = x + static_cast<int>(m_Popup.m_flSat * (PickerW - 1));
+	const int nMarkerY = y + static_cast<int>((1.0f - m_Popup.m_flVal) * (PickerH - 1));
+	const int nHueX = x + static_cast<int>(m_Popup.m_flHue * (PickerW - 1));
+
+	G::Draw.OutlinedRect(nMarkerX - 3, nMarkerY - 3, 7, 7, { 0, 0, 0, 255 });
+	G::Draw.OutlinedRect(nMarkerX - 2, nMarkerY - 2, 5, 5, { 255, 255, 255, 255 });
+	G::Draw.OutlinedRect(nHueX - 2, nHueY - 2, 5, PickerHueH + 4, { 0, 0, 0, 255 });
+	G::Draw.OutlinedRect(nHueX - 1, nHueY - 1, 3, PickerHueH + 2, { 255, 255, 255, 255 });
+}
+
+#pragma endregion
+
+#pragma region Drawing
+
+void CFeatures_Menu::RoundedRect(int x, int y, int w, int h, const Color& clr)
+{
+	G::Draw.Rect(x + 2, y, w - 4, 1, clr);
+	G::Draw.Rect(x + 1, y + 1, w - 2, 1, clr);
+	G::Draw.Rect(x, y + 2, w, h - 4, clr);
+	G::Draw.Rect(x + 1, y + h - 2, w - 2, 1, clr);
+	G::Draw.Rect(x + 2, y + h - 1, w - 4, 1, clr);
+}
+
+void CFeatures_Menu::Icon(const char* const* pIcon, int x, int y, const Color& clr)
+{
+	for (int nRow = 0; nRow < MenuIcons::Size; nRow++)
+	{
+		const char* const szRow = pIcon[nRow];
+
+		//Neighbours with the same coverage are drawn as one rect
+		for (int nStart = 0, nEnd = 0; nStart < MenuIcons::Size; nStart = nEnd)
+		{
+			const char c = szRow[nStart];
+
+			while (nEnd < MenuIcons::Size && szRow[nEnd] == c)
+				nEnd++;
+
+			if (c == '.')
+				continue;
+
+			const int nCoverage = (c >= 'A') ? (c - 'A' + 10) : (c - '0');
+			G::Draw.Rect(x + nStart, y + nRow, nEnd - nStart, 1, { clr.r(), clr.g(), clr.b(), (clr.a() * nCoverage) / 15 });
+		}
+	}
+}
+
+void CFeatures_Menu::Text(const EFonts& font, int x, int y, const Color& clr, short nAlign, const char* szText)
+{
+	G::Draw.String(font, x, y, clr, nAlign, "%s", szText);
+}
+
+#pragma endregion
+
+#pragma region Input
+
+bool CFeatures_Menu::IsInside(int x, int y, int w, int h) const
+{
+	return (m_nMouseX >= x && m_nMouseX < (x + w) && m_nMouseY >= y && m_nMouseY < (y + h));
+}
+
+bool CFeatures_Menu::IsHovered(int x, int y, int w, int h) const
+{
+	//Nothing else reacts while something is being dragged or bound
+	if (m_pActive || m_pBinding)
+		return false;
+
+	//An open popup blocks everything below it
+	if ((m_Popup.m_nType != EPopup::NONE) != m_bInPopup)
+		return false;
+
+	return IsInside(x, y, w, h);
+}
+
+bool CFeatures_Menu::IsClicked(int x, int y, int w, int h)
+{
+	if (!m_bMousePressed || !IsHovered(x, y, w, h))
+		return false;
+
+	m_bMousePressed = false;
+	return true;
+}
+
+void CFeatures_Menu::SetOpen(bool bOpen)
+{
+	m_bOpen = bOpen;
+	m_bMouseDown = false;
+	m_bMousePressed = false;
+	m_pActive = nullptr;
+	m_pBinding = nullptr;
+	m_Popup = { };
+}
+
+void CFeatures_Menu::Bind(int nKey)
+{
+	const bool bMenuKey = (m_pBinding == &Vars::Menu.m_nKey);
+
+	//Escape clears a bind, except for the menu key since there would be no way back in
+	if (nKey != VK_ESCAPE)
+		*m_pBinding = nKey;
+	else if (!bMenuKey)
+		*m_pBinding = 0;
+
+	m_pBinding = nullptr;
+}
+
+bool CFeatures_Menu::OnMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
+{
+	int nButton = 0;
+	bool bDown = false;
+
+	switch (uMsg)
+	{
+		case WM_KEYDOWN:
+		case WM_SYSKEYDOWN:
+		{
+			const int nKey = static_cast<int>(wParam);
+			const bool bRepeat = ((lParam & (1 << 30)) != 0);
+
+			if (m_pBinding)
+			{
+				if (!bRepeat)
+					Bind(nKey);
+
+				return true;
+			}
+
+			if (nKey != Vars::Menu.m_nKey)
+				return false;
+
+			if (!bRepeat)
+				SetOpen(!m_bOpen);
+
+			return true;
+		}
+
+		case WM_KILLFOCUS:
+		{
+			m_bMouseDown = false;
+			m_nSwallowed = 0u;
+			m_pBinding = nullptr;
+			return false;
+		}
+
+		case WM_MOUSEMOVE:
+		{
+			m_nMouseX = static_cast<short>(LOWORD(lParam));
+			m_nMouseY = static_cast<short>(HIWORD(lParam));
+			return false;
+		}
+
+		case WM_MOUSEWHEEL:
+			return m_bOpen;
+
+		//A fast second click arrives as a double click instead of a press
+		case WM_LBUTTONDOWN:
+		case WM_LBUTTONDBLCLK:
+			bDown = true;
+			[[fallthrough]];
+		case WM_LBUTTONUP:
+			nButton = VK_LBUTTON;
+			break;
+
+		case WM_RBUTTONDOWN:
+		case WM_RBUTTONDBLCLK:
+			bDown = true;
+			[[fallthrough]];
+		case WM_RBUTTONUP:
+			nButton = VK_RBUTTON;
+			break;
+
+		case WM_MBUTTONDOWN:
+		case WM_MBUTTONDBLCLK:
+			bDown = true;
+			[[fallthrough]];
+		case WM_MBUTTONUP:
+			nButton = VK_MBUTTON;
+			break;
+
+		case WM_XBUTTONDOWN:
+		case WM_XBUTTONDBLCLK:
+			bDown = true;
+			[[fallthrough]];
+		case WM_XBUTTONUP:
+			nButton = (HIWORD(wParam) == XBUTTON1) ? VK_XBUTTON1 : VK_XBUTTON2;
+			break;
+
+		default:
+			return false;
+	}
+
+	const unsigned int nBit = (1u << nButton);
+
+	if (!bDown)
+	{
+		if (nButton == VK_LBUTTON)
+			m_bMouseDown = false;
+
+		//If the game saw the press it also has to see the release, otherwise it'd keep holding the button
+		const bool bSwallow = ((m_nSwallowed & nBit) != 0u);
+		m_nSwallowed &= ~nBit;
+		return bSwallow;
+	}
+
+	if (!m_bOpen)
+		return false;
+
+	m_nSwallowed |= nBit;
+	m_nMouseX = static_cast<short>(LOWORD(lParam));
+	m_nMouseY = static_cast<short>(HIWORD(lParam));
+
+	if (m_pBinding)
+	{
+		if (nButton == VK_LBUTTON)
+			m_pBinding = nullptr;
+		else if (m_pBinding != &Vars::Menu.m_nKey) //The menu only opens with a keyboard key
+			Bind(nButton);
+	}
+	else if (nButton == VK_LBUTTON)
+	{
+		m_bMouseDown = true;
+		m_bMousePressed = true;
+	}
+
+	return true;
+}
+
+std::string CFeatures_Menu::GetKeyName(int nKey) const
+{
+	switch (nKey)
+	{
+		case 0:           return "NONE";
+		case VK_RBUTTON:  return "MOUSE2";
+		case VK_MBUTTON:  return "MOUSE3";
+		case VK_XBUTTON1: return "MOUSE4";
+		case VK_XBUTTON2: return "MOUSE5";
+		case VK_PAUSE:    return "PAUSE";
+		default:          break;
+	}
+
+	LONG lScan = static_cast<LONG>(MapVirtualKeyA(nKey, MAPVK_VK_TO_VSC) << 16);
+
+	//These share a scan code with the numpad, the extended bit tells them apart
+	switch (nKey)
+	{
+		case VK_INSERT: case VK_DELETE: case VK_HOME: case VK_END: case VK_PRIOR: case VK_NEXT:
+		case VK_LEFT: case VK_RIGHT: case VK_UP: case VK_DOWN:
+		case VK_DIVIDE: case VK_NUMLOCK: case VK_LWIN: case VK_RWIN: case VK_APPS:
+			lScan |= (1 << 24);
+			break;
+		default:
+			break;
+	}
+
+	char szName[32] = { };
+
+	if (!GetKeyNameTextA(lScan, szName, sizeof(szName)))
+		sprintf_s(szName, "KEY %i", nKey);
+
+	_strupr_s(szName);
+
+	return szName;
+}
+
+#pragma endregion

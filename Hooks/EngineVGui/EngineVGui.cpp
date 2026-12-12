@@ -1,6 +1,7 @@
 #include "EngineVGui.h"
 
 #include "../../Features/ESP/ESP.h"
+#include "../../Features/Menu/Menu.h"
 
 using namespace Hooks;
 
@@ -21,6 +22,8 @@ void __fastcall EngineVGui::Paint::Detour(void* ecx, void* edx, int mode)
 			F::ESP.Render();
 
 			G::Draw.String(EFonts::DEBUG, 5, 5, { 204, 204, 204, 255 }, TXT_DEFAULT, L"Polonium - Left 4 dead by Lak3 (unknowncheats.me)");
+
+			F::Menu.Render();
 		}
 		I::MatSystemSurface->FinishDrawing();
 	}

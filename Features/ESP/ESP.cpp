@@ -37,6 +37,9 @@ void CFeatures_ESP::Render()
 			case CTerrorPlayer:
 			case SurvivorBot:
 			{
+				if (!Vars::Players.m_bEnabled)
+					break;
+
 				C_TerrorPlayer* pPlayer = pEntity->As<C_TerrorPlayer*>();
 
 				const int nTeam = pPlayer->GetTeamNumber();
@@ -45,6 +48,9 @@ void CFeatures_ESP::Render()
 					break;
 
 				const bool bIsSurvivor = (nTeam == TEAM_SURVIVOR);
+
+				if (Vars::Players.m_nTeams == (bIsSurvivor ? Vars::TEAMS_INFECTED : Vars::TEAMS_SURVIVORS))
+					break;
 
 				const int nHealth = pPlayer->GetActualHealth();
 				const int nMaxHealth = pPlayer->GetMaxHealth();
@@ -55,16 +61,19 @@ void CFeatures_ESP::Render()
 				const Color clrHealth = G::Util.GetHealthColor(nHealth, nMaxHealth);
 				const Color clrTeam = bIsSurvivor ? Color(15, 150, 150, 255) : Color(150, 15, 15, 255);
 
-				if (I::EngineClient->GetPlayerInfo(n, &pi))
+				if (Vars::Players.m_bName && I::EngineClient->GetPlayerInfo(n, &pi))
 				{
-					G::Draw.String(EFonts::ESP_NAME, nDrawX, nDrawY, { 255, 255, 255, 255 }, TXT_CENTERXY, pi.name);
+					G::Draw.String(EFonts::ESP_NAME, nDrawX, nDrawY, Vars::Players.m_clrName, TXT_CENTERXY, pi.name);
 					nDrawY += G::Draw.GetFontHeight(EFonts::ESP_NAME);
 				}
 
-				G::Draw.String(EFonts::ESP, nDrawX, nDrawY, clrHealth, TXT_CENTERXY, L"%i / %ihp", nHealth, nMaxHealth);
-				nDrawY += G::Draw.GetFontHeight(EFonts::ESP);
+				if (Vars::Players.m_bHealth)
+				{
+					G::Draw.String(EFonts::ESP, nDrawX, nDrawY, clrHealth, TXT_CENTERXY, L"%i / %ihp", nHealth, nMaxHealth);
+					nDrawY += G::Draw.GetFontHeight(EFonts::ESP);
+				}
 
-				if (bIsSurvivor)
+				if (Vars::Players.m_bWeapon && bIsSurvivor)
 				{
 					C_BaseCombatWeapon* pWeapon = pPlayer->GetActiveWeapon();
 
@@ -74,7 +83,7 @@ void CFeatures_ESP::Render()
 
 						if (pCC)
 						{
-							G::Draw.String(EFonts::ESP_WEAPON, nDrawX, nDrawY, { 204, 204, 204, 255 }, TXT_CENTERXY, pCC->m_pNetworkName);
+							G::Draw.String(EFonts::ESP_WEAPON, nDrawX, nDrawY, Vars::Players.m_clrWeapon, TXT_CENTERXY, pCC->m_pNetworkName);
 							nDrawY += G::Draw.GetFontHeight(EFonts::ESP_WEAPON);
 						}
 					}
@@ -84,12 +93,19 @@ void CFeatures_ESP::Render()
 			}
 			case CWeaponSpawn:
 			{
+				if (!Vars::Items.m_bEnabled)
+					break;
+
 				C_WeaponSpawn* pSpawn = pEntity->As<C_WeaponSpawn*>();
 
 				if (!GetBounds(pSpawn, x, y, w, h))
 					break;
 
 				const int nID = U::Math.Clamp(pSpawn->m_weaponID(), 0, 13);
+
+				if (!ShouldDrawItem(nID))
+					break;
+
 				G::Draw.String(EFonts::ESP, x + (w / 2), y + (h / 2), g_aSpawnInfo[nID].m_Color, TXT_CENTERXY, g_aSpawnInfo[nID].m_szName);
 
 				break;
@@ -97,6 +113,22 @@ void CFeatures_ESP::Render()
 			default:
 				break;
 		}
+	}
+}
+
+bool CFeatures_ESP::ShouldDrawItem(const int nID)
+{
+	//Same order as g_aSpawnInfo
+	switch (nID)
+	{
+		case 1: case 2: case 3: case 4: case 5: case 6:
+			return Vars::Items.m_bGuns;
+		case 8: case 12:
+			return Vars::Items.m_bHealing;
+		case 9: case 10:
+			return Vars::Items.m_bThrowables;
+		default:
+			return true;
 	}
 }
 

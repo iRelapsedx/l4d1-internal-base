@@ -1,0 +1,118 @@
+#pragma once
+
+#include "../../SDK/SDK.h"
+
+class CFeatures_Menu
+{
+public:
+	//Called every frame from EngineVGui::Paint
+	void Render();
+
+	//Called from WndProc, returns true if the game should not see the message
+	bool OnMessage(UINT uMsg, WPARAM wParam, LPARAM lParam);
+
+	inline bool IsOpen() const {
+		return m_bOpen;
+	}
+
+private:
+	struct Page_t {
+		const char* m_szName;
+		void (CFeatures_Menu::* m_pfDraw)();
+	};
+
+	struct Section_t {
+		const char* m_szName;
+		const char* const* m_pIcon;
+		std::vector<Page_t> m_vecPages; //A single page is opened directly, without a dropdown
+	};
+
+	enum class EPopup {
+		NONE,
+		COMBO,
+		COLOR
+	};
+
+	struct Popup_t {
+		EPopup m_nType = EPopup::NONE;
+		int x = 0, y = 0, w = 0, h = 0;
+
+		//COMBO
+		int* m_pSelected = nullptr;
+		const char* const* m_pItems = nullptr;
+		int m_nItems = 0;
+
+		//COLOR
+		Color* m_pColor = nullptr;
+		float m_flHue = 0.0f, m_flSat = 0.0f, m_flVal = 0.0f;
+	};
+
+private:
+	//Pages
+	void PageCombat();
+	void PagePlayers();
+	void PageItems();
+	void PageSettings();
+
+	//Layout
+	void Sidebar();
+	void Content();
+	void BeginGroup(const char* szTitle, int nColumn, int nContentH = 0); //0 = fill the rest of the column
+
+	//Widgets
+	void Checkbox(const char* szLabel, bool& bValue);
+	void Slider(const char* szLabel, int& nValue, int nMin, int nMax);
+	void Combobox(const char* szLabel, int& nValue, const char* const* pItems, int nItems);
+	void Colorpicker(const char* szLabel, Color& clrValue);
+	void Binder(const char* szLabel, int& nKey);
+	bool Button(const char* szLabel);
+
+	//Popups are drawn last so they end up on top of everything
+	void Popup();
+	void PopupCombo();
+	void PopupColor();
+
+	//Drawing helpers
+	void RoundedRect(int x, int y, int w, int h, const Color& clr);
+	void Icon(const char* const* pIcon, int x, int y, const Color& clr);
+	void Text(const EFonts& font, int x, int y, const Color& clr, short nAlign, const char* szText);
+
+	//Input helpers
+	bool IsInside(int x, int y, int w, int h) const;
+	bool IsHovered(int x, int y, int w, int h) const;
+	bool IsClicked(int x, int y, int w, int h);
+
+	void SetOpen(bool bOpen);
+	void Bind(int nKey);
+
+	const std::vector<Section_t>& GetSections() const;
+	std::string GetKeyName(int nKey) const;
+
+private:
+	bool m_bOpen = false;
+	bool m_bPlaced = false;
+	int m_nX = 0, m_nY = 0;
+
+	//Navigation
+	int m_nSection = 1;
+	int m_nPage = 0;
+	int m_nExpanded = 1;
+
+	//Where the next widget goes
+	int m_nCurX = 0, m_nCurY = 0, m_nCurW = 0;
+	int m_nColumnY[2] = { };
+
+	//Mouse
+	int m_nMouseX = 0, m_nMouseY = 0;
+	int m_nDragX = 0, m_nDragY = 0;
+	bool m_bMouseDown = false;
+	bool m_bMousePressed = false;
+	unsigned int m_nSwallowed = 0u;      //Buttons whose press went to the menu, so their release should as well
+	const void* m_pActive = nullptr;     //What's being dragged
+	int* m_pBinding = nullptr;           //What's waiting for a key
+
+	Popup_t m_Popup = { };
+	bool m_bInPopup = false;
+};
+
+namespace F { inline CFeatures_Menu Menu; }

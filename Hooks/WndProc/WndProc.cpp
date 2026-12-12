@@ -1,11 +1,15 @@
 #include "WndProc.h"
 
 #include "../../Features/Vars.h"
+#include "../../Features/Menu/Menu.h"
 
 using namespace Hooks;
 
 LRESULT CALLBACK WndProc::Detour(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
+	if (F::Menu.OnMessage(uMsg, wParam, lParam))
+		return 0;
+
 	return CallWindowProcW(oWndProc, hwnd, uMsg, wParam, lParam);
 }
 
