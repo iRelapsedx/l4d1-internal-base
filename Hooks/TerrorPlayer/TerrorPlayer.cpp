@@ -1,5 +1,6 @@
 #include "TerrorPlayer.h"
 
+#include "../../Features/Movement/Movement.h"
 #include "../../Features/NoSpread/NoSpread.h"
 
 using namespace Hooks;
@@ -14,6 +15,8 @@ bool __fastcall TerrorPlayer::CreateMove::Detour(C_TerrorPlayer* pThis, void* ed
 
 	if (pThis && pThis->IsAlive())
 	{
+		F::Movement.Run(pThis, pCmd);
+
 		C_TerrorWeapon* pWeapon = pThis->GetActiveWeapon()->As<C_TerrorWeapon*>();
 
 		if (pWeapon)

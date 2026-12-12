@@ -111,6 +111,9 @@ const std::vector<CFeatures_Menu::Section_t>& CFeatures_Menu::GetSections() cons
 			{ "Items", &CFeatures_Menu::PageItems },
 			{ "View", &CFeatures_Menu::PageView }
 		} },
+		{ "Movement", MenuIcons::Bolt, {
+			{ "Movement", &CFeatures_Menu::PageMovement }
+		} },
 		{ "Settings", MenuIcons::Gear, {
 			{ "Settings", &CFeatures_Menu::PageSettings }
 		} }
@@ -127,11 +130,19 @@ void CFeatures_Menu::PageCombat()
 	Checkbox("Enabled", Vars::NoSpread.m_bEnabled);
 	Checkbox("Remove spread", Vars::NoSpread.m_bSpread);
 	Checkbox("Remove recoil", Vars::NoSpread.m_bPunch);
+}
+
+void CFeatures_Menu::PageMovement()
+{
+	BeginGroup("In the air", 0);
+	Checkbox("Bunnyhop", Vars::Movement.m_bBunnyhop);
+	Checkbox("Auto strafe", Vars::Movement.m_bAutoStrafe);
+	Checkbox("Anti fall damage", Vars::Movement.m_bAntiFallDamage);
 
 	BeginGroup("Speed", 1);
 	Checkbox("Enabled", Vars::Speed.m_bEnabled);
 	Binder("Hold key", Vars::Speed.m_nKey);
-	Slider("Extra moves", Vars::Speed.m_nExtraMoves, 1, 5);
+	Slider("Extra moves", Vars::Speed.m_nExtraMoves, 0, 13);
 }
 
 void CFeatures_Menu::PagePlayers()

@@ -3,6 +3,7 @@
 void Vars::Reset()
 {
 	NoSpread = { };
+	Movement = { };
 	Speed = { };
 	Players = { };
 	Items = { };

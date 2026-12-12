@@ -154,6 +154,7 @@
     <ClCompile Include="Entry\Entry.cpp" />
     <ClCompile Include="Features\ESP\ESP.cpp" />
     <ClCompile Include="Features\Menu\Menu.cpp" />
+    <ClCompile Include="Features\Movement\Movement.cpp" />
     <ClCompile Include="Features\NoSpread\NoSpread.cpp" />
     <ClCompile Include="Features\Vars.cpp" />
     <ClCompile Include="Hooks\BaseAnimating\BaseAnimating.cpp" />
@@ -199,6 +200,7 @@
     <ClInclude Include="Features\ESP\ESP.h" />
     <ClInclude Include="Features\Menu\Menu.h" />
     <ClInclude Include="Features\Menu\MenuIcons.h" />
+    <ClInclude Include="Features\Movement\Movement.h" />
     <ClInclude Include="Features\NoSpread\NoSpread.h" />
     <ClInclude Include="Features\Vars.h" />
     <ClInclude Include="Hooks\BaseAnimating\BaseAnimating.h" />

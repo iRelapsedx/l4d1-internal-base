@@ -28,6 +28,7 @@
     <ClCompile Include="Hooks\TerrorPlayer\TerrorPlayer.cpp" />
     <ClCompile Include="SDK\GameUtil\GameUtil.cpp" />
     <ClCompile Include="Hooks\BasePlayer\BasePlayer.cpp" />
+    <ClCompile Include="Features\Movement\Movement.cpp" />
     <ClCompile Include="Features\NoSpread\NoSpread.cpp" />
     <ClCompile Include="SDK\L4D\Includes\md5_pseudorandom.cpp" />
     <ClCompile Include="Hooks\CL_Main\CL_Main.cpp" />
@@ -118,6 +119,7 @@
     <ClInclude Include="SDK\L4D\Entities\C_WeaponCSBase.h" />
     <ClInclude Include="SDK\L4D\Entities\C_TerrorWeapon.h" />
     <ClInclude Include="SDK\L4D\Entities\C_TerrorGun.h" />
+    <ClInclude Include="Features\Movement\Movement.h" />
     <ClInclude Include="Features\NoSpread\NoSpread.h" />
     <ClInclude Include="SDK\L4D\Includes\md5_pseudorandom.h" />
     <ClInclude Include="SDK\L4D\Interfaces\ModelInfo.h" />

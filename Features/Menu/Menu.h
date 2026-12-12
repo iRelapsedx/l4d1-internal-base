@@ -50,6 +50,7 @@ private:
 private:
 	//Pages
 	void PageCombat();
+	void PageMovement();
 	void PagePlayers();
 	void PageItems();
 	void PageView();

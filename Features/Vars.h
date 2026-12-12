@@ -17,6 +17,12 @@ namespace Vars
 		bool m_bPunch = true;
 	};
 
+	struct Movement_t {
+		bool m_bBunnyhop = true;
+		bool m_bAutoStrafe = true;
+		bool m_bAntiFallDamage = true;
+	};
+
 	struct Speed_t {
 		bool m_bEnabled = true;
 		int m_nKey = VK_XBUTTON1;
@@ -52,6 +58,7 @@ namespace Vars
 	};
 
 	inline NoSpread_t NoSpread;
+	inline Movement_t Movement;
 	inline Speed_t Speed;
 	inline Players_t Players;
 	inline Items_t Items;
