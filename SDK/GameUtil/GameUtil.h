@@ -12,6 +12,10 @@ public:
 	bool IsOnScreen(const Vector vWorld);
 	bool IsValidTeam(const int nTeam);
 	bool IsInfectedAlive(const int nSolidFlags, const int nSequence);
+	bool IsWitchAlive(const int nSolidFlags, const int nSequence);
+
+	//False if somebody standing at vOrigin can't be seen at all
+	bool IsInView(const Vector& vLocal, const Vector& vOrigin);
 
 	Color GetHealthColor(const int nHealth, const int nMaxHealth);
 

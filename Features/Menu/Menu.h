@@ -62,6 +62,9 @@ private:
 	void PageChams();
 	void PageChamsInfected();
 	void PageChamsWitches();
+	void PageGlow();
+	void PageGlowInfected();
+	void PageGlowItems();
 	void PageRadar();
 	void PageRadarInfected();
 	void PageSettings();
@@ -73,7 +76,7 @@ private:
 
 	//Widgets
 	void Checkbox(const char* szLabel, bool& bValue);
-	void Slider(const char* szLabel, int& nValue, int nMin, int nMax);
+	void Slider(const char* szLabel, int& nValue, int nMin, int nMax, bool bTenths = false); //bTenths: 15 is shown as 1.5
 	void Combobox(const char* szLabel, int& nValue, const char* const* pItems, int nItems);
 	void Colorpicker(const char* szLabel, Color& clrValue);
 	void Binder(const char* szLabel, int& nKey);

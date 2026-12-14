@@ -44,6 +44,32 @@ bool CGlobal_GameUtil::IsInfectedAlive(const int nSolidFlags, const int nSequenc
 		271, 257, 280, 275, 285, 267, 258, 268, 273));
 }
 
+bool CGlobal_GameUtil::IsWitchAlive(const int nSolidFlags, const int nSequence)
+{
+	//Every animation after this one is her dying
+	constexpr int nLastAliveSequence = 70;
+
+	return (!(nSolidFlags & FSOLID_NOT_SOLID) && nSequence <= nLastAliveSequence);
+}
+
+bool CGlobal_GameUtil::IsInView(const Vector& vLocal, const Vector& vOrigin)
+{
+	const float flDeltaX = vOrigin.x - vLocal.x;
+	const float flDeltaY = vOrigin.y - vLocal.y;
+	const float flDeltaZ = vOrigin.z - vLocal.z;
+
+	//Too close to judge by a few points
+	constexpr float flNear = 300.0f;
+
+	if (((flDeltaX * flDeltaX) + (flDeltaY * flDeltaY) + (flDeltaZ * flDeltaZ)) < (flNear * flNear))
+		return true;
+
+	//Feet, waist and head
+	return (IsOnScreen(vOrigin)
+		|| IsOnScreen({ vOrigin.x, vOrigin.y, vOrigin.z + 36.0f })
+		|| IsOnScreen({ vOrigin.x, vOrigin.y, vOrigin.z + 72.0f }));
+}
+
 Color CGlobal_GameUtil::GetHealthColor(const int nHealth, const int nMaxHealth)
 {
 	if (nHealth > nMaxHealth)

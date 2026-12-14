@@ -13,6 +13,7 @@ void Vars::Reset()
 	Items = { };
 	Radar = { };
 	Chams = { };
+	Glow = { };
 	View = { };
 	Menu = { };
 }

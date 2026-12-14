@@ -155,6 +155,7 @@
     <ClCompile Include="Features\ESP\ESP.cpp" />
     <ClCompile Include="Features\Radar\Radar.cpp" />
     <ClCompile Include="Features\Chams\Chams.cpp" />
+    <ClCompile Include="Features\Glow\Glow.cpp" />
     <ClCompile Include="Features\Menu\Menu.cpp" />
     <ClCompile Include="Features\Movement\Movement.cpp" />
     <ClCompile Include="Features\NoSpread\NoSpread.cpp" />
@@ -202,6 +203,7 @@
     <ClInclude Include="Features\ESP\ESP.h" />
     <ClInclude Include="Features\Radar\Radar.h" />
     <ClInclude Include="Features\Chams\Chams.h" />
+    <ClInclude Include="Features\Glow\Glow.h" />
     <ClInclude Include="Features\Menu\Menu.h" />
     <ClInclude Include="Features\Menu\MenuIcons.h" />
     <ClInclude Include="Features\Movement\Movement.h" />

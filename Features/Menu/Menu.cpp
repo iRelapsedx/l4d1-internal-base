@@ -10,7 +10,7 @@ namespace Layout
 	constexpr int ContentW = 485;
 	constexpr int Gap = 9;
 	constexpr int TotalW = SidebarW + Gap + ContentW;
-	constexpr int TotalH = 478;
+	constexpr int TotalH = 504;
 	constexpr int HeaderH = 42;
 
 	constexpr int NavRowH = 39;
@@ -119,6 +119,11 @@ const std::vector<CFeatures_Menu::Section_t>& CFeatures_Menu::GetSections() cons
 			{ "General", &CFeatures_Menu::PageChams },
 			{ "Infected", &CFeatures_Menu::PageChamsInfected },
 			{ "Witches", &CFeatures_Menu::PageChamsWitches }
+		} },
+		{ "Glow", MenuIcons::Sun, {
+			{ "General", &CFeatures_Menu::PageGlow },
+			{ "Infected", &CFeatures_Menu::PageGlowInfected },
+			{ "Items", &CFeatures_Menu::PageGlowItems }
 		} },
 		{ "Radar", MenuIcons::Radar, {
 			{ "General", &CFeatures_Menu::PageRadar },
@@ -244,6 +249,48 @@ void CFeatures_Menu::PageChamsWitches()
 {
 	BeginGroup("Witches", 0);
 	ChamsGroup(Vars::Chams.m_Witches);
+}
+
+void CFeatures_Menu::PageGlow()
+{
+	static const char* const szStyles[] = { "Blur", "Outline", "Team Fortress 2" };
+	static const char* const szColors[] = { "Team", "Health" };
+
+	BeginGroup("Glow", 0);
+	Checkbox("Enabled", Vars::Glow.m_bEnabled);
+	Checkbox("Suppress lighting", Vars::Glow.m_bSuppressLighting);
+	Combobox("Style", Vars::Glow.m_nStyle, szStyles, 3);
+	Slider("Blur scale", Vars::Glow.m_nScale, 1, 50, true);
+
+	BeginGroup("Players", 1);
+	Checkbox("Enabled", Vars::Glow.m_Players.m_bEnabled);
+	Checkbox("Active weapon", Vars::Glow.m_bActiveWeapon);
+	Checkbox("Ignore team", Vars::Glow.m_bIgnoreTeam);
+	Combobox("Color", Vars::Glow.m_nColor, szColors, 2);
+	Slider("Alpha", Vars::Glow.m_Players.m_nAlpha, 10, 100);
+}
+
+void CFeatures_Menu::PageGlowInfected()
+{
+	BeginGroup("Common infected", 0, Layout::RowH + Layout::SliderH);
+	Checkbox("Enabled", Vars::Glow.m_Commons.m_bEnabled);
+	Slider("Alpha", Vars::Glow.m_Commons.m_nAlpha, 10, 100);
+
+	BeginGroup("Witches", 0);
+	Checkbox("Enabled", Vars::Glow.m_Witches.m_bEnabled);
+	Slider("Alpha", Vars::Glow.m_Witches.m_nAlpha, 10, 100);
+
+	BeginGroup("Special infected", 1);
+	Checkbox("Enabled", Vars::Glow.m_Specials.m_bEnabled);
+	Slider("Alpha", Vars::Glow.m_Specials.m_nAlpha, 10, 100);
+}
+
+void CFeatures_Menu::PageGlowItems()
+{
+	BeginGroup("Items", 0);
+	Checkbox("Weapon spawns", Vars::Glow.m_bWeaponSpawns);
+	Checkbox("Ammo piles", Vars::Glow.m_bAmmoSpawns);
+	Slider("Alpha", Vars::Glow.m_nItemAlpha, 10, 100);
 }
 
 void CFeatures_Menu::PageRadar()
@@ -548,7 +595,7 @@ void CFeatures_Menu::Checkbox(const char* szLabel, bool& bValue)
 	m_nCurY += Layout::RowH;
 }
 
-void CFeatures_Menu::Slider(const char* szLabel, int& nValue, int nMin, int nMax)
+void CFeatures_Menu::Slider(const char* szLabel, int& nValue, int nMin, int nMax, bool bTenths)
 {
 	const int nMidY = m_nCurY + 33;
 	const int nTrackX = m_nCurX + 24;
@@ -573,7 +620,11 @@ void CFeatures_Menu::Slider(const char* szLabel, int& nValue, int nMin, int nMax
 	nValue = U::Math.Clamp(nValue, nMin, nMax);
 
 	char szValue[32] = { };
-	sprintf_s(szValue, "(%i)", nValue);
+
+	if (bTenths)
+		sprintf_s(szValue, "(%i.%i)", nValue / 10, nValue % 10);
+	else
+		sprintf_s(szValue, "(%i)", nValue);
 
 	Text(EFonts::MENU_ITEM, m_nCurX, m_nCurY + 12, Theme::TextMuted, TXT_CENTERY, szLabel);
 	Text(EFonts::MENU_ITEM, m_nCurX + m_nCurW, m_nCurY + 12, Theme::Text, TXT_LEFT | TXT_CENTERY, szValue);

@@ -1,6 +1,7 @@
 #include "Entry.h"
 
 #include "../Features/Chams/Chams.h"
+#include "../Features/Glow/Glow.h"
 
 void CGlobal_ModuleEntry::Load()
 {
@@ -37,5 +38,6 @@ void CGlobal_ModuleEntry::Load()
 
 	G::Draw.Init();
 	F::Chams.Init();
+	F::Glow.Init();
 	G::Hooks.Init();
 }

@@ -77,7 +77,7 @@ void CFeatures_Chams::Render()
 			{
 				C_TerrorPlayer* pPlayer = pEntity->As<C_TerrorPlayer*>();
 
-				if (!Vars::Chams.m_Players.m_bEnabled || !ShouldDrawPlayer(pLocal, pPlayer) || !IsInView(vLocal, pPlayer->GetAbsOrigin()))
+				if (!Vars::Chams.m_Players.m_bEnabled || !ShouldDrawPlayer(pLocal, pPlayer) || !G::Util.IsInView(vLocal, pPlayer->GetAbsOrigin()))
 					break;
 
 				const bool bSurvivor = (pPlayer->GetTeamNumber() == TEAM_SURVIVOR);
@@ -100,7 +100,7 @@ void CFeatures_Chams::Render()
 			{
 				C_Infected* pInfected = pEntity->As<C_Infected*>();
 
-				if (Vars::Chams.m_Commons.m_bEnabled && G::Util.IsInfectedAlive(pInfected->GetSolidFlags(), pInfected->m_nSequence()) && IsInView(vLocal, pInfected->GetAbsOrigin()))
+				if (Vars::Chams.m_Commons.m_bEnabled && G::Util.IsInfectedAlive(pInfected->GetSolidFlags(), pInfected->m_nSequence()) && G::Util.IsInView(vLocal, pInfected->GetAbsOrigin()))
 					vecCommons.push_back({ pInfected, g_clrInfected });
 
 				break;
@@ -112,7 +112,7 @@ void CFeatures_Chams::Render()
 			{
 				C_TerrorPlayer* pSpecial = pEntity->As<C_TerrorPlayer*>();
 
-				if (Vars::Chams.m_Specials.m_bEnabled && !pSpecial->deadflag() && pSpecial->GetHealth() <= pSpecial->GetMaxHealth() && IsInView(vLocal, pSpecial->GetAbsOrigin()))
+				if (Vars::Chams.m_Specials.m_bEnabled && !pSpecial->deadflag() && pSpecial->GetHealth() <= pSpecial->GetMaxHealth() && G::Util.IsInView(vLocal, pSpecial->GetAbsOrigin()))
 					vecSpecials.push_back({ pSpecial, g_clrInfected });
 
 				break;
@@ -121,7 +121,7 @@ void CFeatures_Chams::Render()
 			{
 				C_Witch* pWitch = pEntity->As<C_Witch*>();
 
-				if (Vars::Chams.m_Witches.m_bEnabled && ShouldDrawWitch(pWitch) && IsInView(vLocal, pWitch->GetAbsOrigin()))
+				if (Vars::Chams.m_Witches.m_bEnabled && G::Util.IsWitchAlive(pWitch->GetSolidFlags(), pWitch->m_nSequence()) && G::Util.IsInView(vLocal, pWitch->GetAbsOrigin()))
 					vecWitches.push_back({ pWitch, g_clrInfected });
 
 				break;
@@ -235,32 +235,6 @@ bool CFeatures_Chams::ShouldDrawPlayer(C_TerrorPlayer* pLocal, C_TerrorPlayer* p
 		return (pPlayer->GetHealth() <= pPlayer->GetMaxHealth() && !pPlayer->IsGhost());
 
 	return true;
-}
-
-bool CFeatures_Chams::ShouldDrawWitch(C_Witch* pWitch) const
-{
-	//Every animation after this one is her dying
-	constexpr int nLastAliveSequence = 70;
-
-	return (!(pWitch->GetSolidFlags() & FSOLID_NOT_SOLID) && pWitch->m_nSequence() <= nLastAliveSequence);
-}
-
-bool CFeatures_Chams::IsInView(const Vector& vLocal, const Vector& vOrigin) const
-{
-	const float flDeltaX = vOrigin.x - vLocal.x;
-	const float flDeltaY = vOrigin.y - vLocal.y;
-	const float flDeltaZ = vOrigin.z - vLocal.z;
-
-	//Too close to judge by a few points
-	constexpr float flNear = 300.0f;
-
-	if (((flDeltaX * flDeltaX) + (flDeltaY * flDeltaY) + (flDeltaZ * flDeltaZ)) < (flNear * flNear))
-		return true;
-
-	//Feet, waist and head
-	return (G::Util.IsOnScreen(vOrigin)
-		|| G::Util.IsOnScreen({ vOrigin.x, vOrigin.y, vOrigin.z + 36.0f })
-		|| G::Util.IsOnScreen({ vOrigin.x, vOrigin.y, vOrigin.z + 72.0f }));
 }
 
 IMaterial* CFeatures_Chams::GetMaterial(const int nMaterial) const

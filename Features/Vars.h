@@ -51,6 +51,17 @@ namespace Vars
 		MATERIAL_FLAT
 	};
 
+	enum EGlow {
+		GLOW_BLUR = 0,
+		GLOW_OUTLINE,
+		GLOW_TF2
+	};
+
+	enum EGlowColor {
+		GLOW_TEAM = 0,
+		GLOW_HEALTH
+	};
+
 	struct NoSpread_t {
 		bool m_bEnabled = true;
 		bool m_bSpread = true;
@@ -165,6 +176,28 @@ namespace Vars
 		ChamsGroup_t m_Witches = { };
 	};
 
+	struct GlowGroup_t {
+		bool m_bEnabled = true;
+		int m_nAlpha = 100; //Percent
+	};
+
+	struct Glow_t {
+		bool m_bEnabled = true;
+		bool m_bSuppressLighting = true;
+		int m_nStyle = GLOW_OUTLINE;
+		int m_nScale = 50; //Tenths
+		bool m_bIgnoreTeam = false;
+		bool m_bActiveWeapon = true;
+		int m_nColor = GLOW_TEAM;
+		GlowGroup_t m_Players = { };
+		GlowGroup_t m_Commons = { };
+		GlowGroup_t m_Specials = { };
+		GlowGroup_t m_Witches = { };
+		bool m_bWeaponSpawns = true;
+		bool m_bAmmoSpawns = true;
+		int m_nItemAlpha = 100; //Percent
+	};
+
 	struct View_t {
 		bool m_bNoVisualRecoil = true;
 		bool m_bViewmodelFOV = true;
@@ -187,6 +220,7 @@ namespace Vars
 	inline Items_t Items;
 	inline Radar_t Radar;
 	inline Chams_t Chams;
+	inline Glow_t Glow;
 	inline View_t View;
 	inline Menu_t Menu;
 

@@ -35,8 +35,6 @@ private:
 	void DrawGroup(IMatRenderContext* pContext, const Vars::ChamsGroup_t& Group, const std::vector<Target_t>& vecTargets);
 
 	bool ShouldDrawPlayer(C_TerrorPlayer* pLocal, C_TerrorPlayer* pPlayer) const;
-	bool ShouldDrawWitch(C_Witch* pWitch) const;
-	bool IsInView(const Vector& vLocal, const Vector& vOrigin) const;
 
 	IMaterial* GetMaterial(const int nMaterial) const;
 
