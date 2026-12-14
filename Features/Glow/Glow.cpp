@@ -6,54 +6,33 @@ static const Color g_clrAmmo = { 240, 240, 240, 255 };
 
 void CFeatures_Glow::Init()
 {
+	//The game's own glow draws into the first one at the same point of the frame, so both are free for us.
+	//Creating new ones is not an option, the game only allows that while it is starting
+	m_pBuffer1 = I::MaterialSystem->FindTexture("_rt_FullFrameFB", TEXTURE_GROUP_RENDER_TARGET, false);
+	m_pBuffer2 = I::MaterialSystem->FindTexture("_rt_FullFrameFB1", TEXTURE_GROUP_RENDER_TARGET, false);
+
 	m_pMatColor = I::MaterialSystem->FindMaterial("dev/glow_color", TEXTURE_GROUP_OTHER);
-	XASSERT(IsErrorMaterial(m_pMatColor) == true);
 
 	m_pMatStencil = G::Util.CreateMaterial(R"("UnlitGeneric"
 {
 	"$basetexture" "vgui/white_additive"
 })");
-	XASSERT(IsErrorMaterial(m_pMatStencil) == true);
-
-	ITexture* pFullFrame = I::MaterialSystem->FindTexture("_rt_FullFrameFB", TEXTURE_GROUP_RENDER_TARGET);
-	XASSERT(pFullFrame == nullptr);
-
-	if (!pFullFrame)
-		return;
-
-	const int w = pFullFrame->GetActualWidth();
-	const int h = pFullFrame->GetActualHeight();
-	constexpr unsigned int nFlags = (TEXTUREFLAGS_CLAMPS | TEXTUREFLAGS_CLAMPT | TEXTUREFLAGS_EIGHTBITALPHA);
-
-	//The materials look their texture up by name, so it has to exist first
-	I::MaterialSystem->BeginRenderTargetAllocation();
-	{
-		m_pBuffer1 = I::MaterialSystem->CreateNamedRenderTargetTextureEx("_rt_GlowBuffer1", w, h, RT_SIZE_FULL_FRAME_BUFFER, IMAGE_FORMAT_RGB888, MATERIAL_RT_DEPTH_SHARED, nFlags, CREATERENDERTARGETFLAGS_HDR);
-		m_pBuffer2 = I::MaterialSystem->CreateNamedRenderTargetTextureEx("_rt_GlowBuffer2", w, h, RT_SIZE_FULL_FRAME_BUFFER, IMAGE_FORMAT_RGB888, MATERIAL_RT_DEPTH_SHARED, nFlags, CREATERENDERTARGETFLAGS_HDR);
-
-		m_pMatBlurX = G::Util.CreateMaterial(R"("BlurFilterX"
+	m_pMatBlurX = G::Util.CreateMaterial(R"("BlurFilterX"
 {
-	"$basetexture" "_rt_GlowBuffer1"
+	"$basetexture" "_rt_FullFrameFB"
 })");
-		m_pMatBlurY = G::Util.CreateMaterial(R"("BlurFilterY"
+	m_pMatBlurY = G::Util.CreateMaterial(R"("BlurFilterY"
 {
-	"$basetexture" "_rt_GlowBuffer2"
+	"$basetexture" "_rt_FullFrameFB1"
 })");
-		m_pMatOverlay = G::Util.CreateMaterial(R"("UnlitGeneric"
+	m_pMatOverlay = G::Util.CreateMaterial(R"("UnlitGeneric"
 {
-	"$basetexture" "_rt_GlowBuffer1"
+	"$basetexture" "_rt_FullFrameFB"
 	"$additive" "1"
 })");
-	}
-	I::MaterialSystem->EndRenderTargetAllocation();
 
-	XASSERT(m_pBuffer1 == nullptr);
-	XASSERT(m_pBuffer2 == nullptr);
-	XASSERT(IsErrorMaterial(m_pMatBlurX) == true);
-	XASSERT(IsErrorMaterial(m_pMatBlurY) == true);
-	XASSERT(IsErrorMaterial(m_pMatOverlay) == true);
-
-	m_bReady = (m_pBuffer1 && m_pBuffer2
+	//No message box if something is missing, everything else works without the glow
+	m_bReady = (m_pBuffer1 && !m_pBuffer1->IsError() && m_pBuffer2 && !m_pBuffer2->IsError()
 		&& !IsErrorMaterial(m_pMatColor) && !IsErrorMaterial(m_pMatStencil)
 		&& !IsErrorMaterial(m_pMatBlurX) && !IsErrorMaterial(m_pMatBlurY) && !IsErrorMaterial(m_pMatOverlay));
 }

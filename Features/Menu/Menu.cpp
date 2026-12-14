@@ -1,6 +1,7 @@
 #include "Menu.h"
 
 #include "MenuIcons.h"
+#include "../Glow/Glow.h"
 #include "../Radar/Radar.h"
 #include "../Vars.h"
 
@@ -256,7 +257,7 @@ void CFeatures_Menu::PageGlow()
 	static const char* const szStyles[] = { "Blur", "Outline", "Team Fortress 2" };
 	static const char* const szColors[] = { "Team", "Health" };
 
-	BeginGroup("Glow", 0);
+	BeginGroup(F::Glow.IsReady() ? "Glow" : "Glow (unavailable)", 0);
 	Checkbox("Enabled", Vars::Glow.m_bEnabled);
 	Checkbox("Suppress lighting", Vars::Glow.m_bSuppressLighting);
 	Combobox("Style", Vars::Glow.m_nStyle, szStyles, 3);

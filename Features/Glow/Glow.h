@@ -7,11 +7,16 @@
 class CFeatures_Glow
 {
 public:
-	//Creates the materials and the render targets
+	//Creates the materials and finds the render targets
 	void Init();
 
 	//Called every frame from DoPostScreenSpaceEffects, after the chams
 	void Render();
+
+	//False if the game is missing something we need
+	inline bool IsReady() const {
+		return m_bReady;
+	}
 
 	//The game's own outlines are left out while ours are on
 	inline bool IsActive() const {
