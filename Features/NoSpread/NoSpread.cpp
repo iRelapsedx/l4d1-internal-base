@@ -1,5 +1,6 @@
 #include "NoSpread.h"
 
+#include "../Aimbot/Aimbot.h"
 #include "../Vars.h"
 
 void CFeatures_NoSpread::Run(C_TerrorPlayer* pLocal, C_TerrorWeapon* pWeapon, CUserCmd* pCmd)
@@ -61,5 +62,5 @@ bool CFeatures_NoSpread::ShouldRun(C_TerrorPlayer* pLocal, C_TerrorWeapon* pWeap
 			return false;
 	}
 
-	return true;
+	return !F::Aimbot.ShouldLeaveAngles(pLocal, pWeapon, pCmd);
 }

@@ -106,7 +106,9 @@ const std::vector<CFeatures_Menu::Section_t>& CFeatures_Menu::GetSections() cons
 {
 	static const std::vector<Section_t> vecSections = {
 		{ "Combat", MenuIcons::Skull, {
-			{ "Combat", &CFeatures_Menu::PageCombat }
+			{ "Aimbot", &CFeatures_Menu::PageAimbot },
+			{ "Targets", &CFeatures_Menu::PageTargets },
+			{ "Accuracy", &CFeatures_Menu::PageAccuracy }
 		} },
 		{ "Visuals", MenuIcons::Eye, {
 			{ "Players", &CFeatures_Menu::PagePlayers },
@@ -149,12 +151,64 @@ static const char* const szLines[] = { "Off", "Bottom", "Top", "Center" };
 static const char* const szRadar[] = { "Square", "Circle" };
 static const char* const szItems[] = { "Off", "Name", "Name + 2D box", "Name + 3D box" };
 
-void CFeatures_Menu::PageCombat()
+void CFeatures_Menu::PageAimbot()
+{
+	static const char* const szMethods[] = { "Plain", "Smooth", "Silent", "Perfect silent" };
+	static const char* const szSorts[] = { "Closest to crosshair", "Smallest distance" };
+	static const char* const szHitboxes[] = { "Head", "Chest" };
+
+	BeginGroup("General", 0);
+	Checkbox("Enabled", Vars::Aimbot.m_bEnabled);
+	Binder("Hold key", Vars::Aimbot.m_nKey);
+	Combobox("Method", Vars::Aimbot.m_nMethod, szMethods, 4);
+
+	if (Vars::Aimbot.m_nMethod == Vars::METHOD_SMOOTH)
+		Slider("Smoothing", Vars::Aimbot.m_nSmoothing, 1, 30);
+
+	Combobox("Sort", Vars::Aimbot.m_nSort, szSorts, 2);
+
+	//Distance doesn't care about the crosshair
+	if (Vars::Aimbot.m_nSort == Vars::SORT_CROSSHAIR)
+		Slider("FOV", Vars::Aimbot.m_nFOV, 1, 180);
+
+	BeginGroup("Shooting", 1, Layout::RowH * 3);
+	Checkbox("Auto shoot", Vars::Aimbot.m_bAutoShoot);
+	Checkbox("Auto pistol", Vars::Aimbot.m_bAutoPistol);
+	Checkbox("Auto wall", Vars::Aimbot.m_bAutoWall);
+
+	BeginGroup("Hitbox", 1);
+	Combobox("Aim at", Vars::Aimbot.m_nHitbox, szHitboxes, 2);
+	Checkbox("Scan hitboxes", Vars::Aimbot.m_bScanHitboxes);
+}
+
+void CFeatures_Menu::PageTargets()
+{
+	BeginGroup("Players", 0, Layout::RowH * 2);
+	Checkbox("Target", Vars::Aimbot.m_bPlayers);
+	Checkbox("Ignore team", Vars::Aimbot.m_bIgnoreTeam);
+
+	BeginGroup("Common infected", 0);
+	Checkbox("Target", Vars::Aimbot.m_bCommons);
+	Checkbox("Ignore near pipebomb", Vars::Aimbot.m_bIgnorePipebomb);
+	Checkbox("Ignore on fire", Vars::Aimbot.m_bIgnoreBurning);
+
+	BeginGroup("Special infected", 1, Layout::RowH * 2);
+	Checkbox("Target", Vars::Aimbot.m_bSpecials);
+
+	BeginGroup("Witches", 1);
+	Checkbox("Target", Vars::Aimbot.m_bWitches);
+	Checkbox("Ignore calm", Vars::Aimbot.m_bIgnoreCalm);
+}
+
+void CFeatures_Menu::PageAccuracy()
 {
 	BeginGroup("No-spread", 0);
 	Checkbox("Enabled", Vars::NoSpread.m_bEnabled);
 	Checkbox("Remove spread", Vars::NoSpread.m_bSpread);
 	Checkbox("Remove recoil", Vars::NoSpread.m_bPunch);
+
+	BeginGroup("Animations", 1);
+	Checkbox("Disable interpolation", Vars::NoSpread.m_bNoInterp);
 }
 
 void CFeatures_Menu::PageMovement()

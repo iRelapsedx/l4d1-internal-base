@@ -43,6 +43,23 @@ namespace Vars
 		RADAR_CIRCLE
 	};
 
+	enum EMethod {
+		METHOD_PLAIN = 0,
+		METHOD_SMOOTH,
+		METHOD_SILENT,
+		METHOD_PERFECT
+	};
+
+	enum ESort {
+		SORT_CROSSHAIR = 0,
+		SORT_DISTANCE
+	};
+
+	enum EHitbox {
+		HITBOX_HEAD = 0,
+		HITBOX_CHEST
+	};
+
 	enum EMaterial {
 		MATERIAL_ORIGINAL = 0,
 		MATERIAL_DEBUG,
@@ -62,10 +79,33 @@ namespace Vars
 		GLOW_HEALTH
 	};
 
+	struct Aimbot_t {
+		bool m_bEnabled = true;
+		int m_nKey = VK_XBUTTON2;
+		int m_nFOV = 60;
+		int m_nMethod = METHOD_SILENT;
+		int m_nSmoothing = 5;
+		int m_nSort = SORT_DISTANCE;
+		int m_nHitbox = HITBOX_HEAD;
+		bool m_bScanHitboxes = false;
+		bool m_bAutoShoot = true;
+		bool m_bAutoPistol = true;
+		bool m_bAutoWall = true;
+		bool m_bPlayers = true;
+		bool m_bIgnoreTeam = true;
+		bool m_bCommons = true;
+		bool m_bIgnorePipebomb = true;
+		bool m_bIgnoreBurning = true;
+		bool m_bSpecials = true;
+		bool m_bWitches = true;
+		bool m_bIgnoreCalm = true;
+	};
+
 	struct NoSpread_t {
 		bool m_bEnabled = true;
 		bool m_bSpread = true;
 		bool m_bPunch = true;
+		bool m_bNoInterp = true; //Animations switch right away, like they do on the server
 	};
 
 	struct Movement_t {
@@ -209,6 +249,7 @@ namespace Vars
 		Color m_clrAccent = { 220, 104, 48, 255 };
 	};
 
+	inline Aimbot_t Aimbot;
 	inline NoSpread_t NoSpread;
 	inline Movement_t Movement;
 	inline Speed_t Speed;

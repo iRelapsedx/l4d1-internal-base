@@ -151,7 +151,8 @@ float CUtil_Math::GetFovBetween(const Vector vSrc, const Vector vDst)
 	Vector v_Dst;
 	AngleVectors(vDst, &v_Dst);
 
-	const float flResult = RAD2DEGF(::acosf(v_Dst.Dot(v_Src) / v_Dst.LenghtSqr()));
+	//Rounding can push it just past 1 when both point the same way
+	const float flResult = RAD2DEGF(::acosf(Clamp(v_Dst.Dot(v_Src) / v_Dst.LenghtSqr(), -1.0f, 1.0f)));
 
 	return ::isfinite(flResult) ? flResult : FLT_MAX;
 }

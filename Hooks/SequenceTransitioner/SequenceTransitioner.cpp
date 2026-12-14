@@ -6,6 +6,10 @@ using namespace Hooks;
 
 void __fastcall SequenceTransitioner::CheckForSequenceChange::Detour(void* ecx, void* edx, CStudioHdr* hdr, int nCurSequence, bool bForceNewSequence, bool bInterpolate)
 {
+	//Blending out of the last animation puts the hitboxes somewhere else than on the server
+	if (Vars::NoSpread.m_bNoInterp)
+		bInterpolate = false;
+
 	Func.Original<FN>()(ecx, edx, hdr, nCurSequence, bForceNewSequence, bInterpolate);
 }
 

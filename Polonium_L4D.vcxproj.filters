@@ -6,6 +6,7 @@
     <ClCompile Include="Features\ESP\ESP.cpp" />
     <ClCompile Include="Features\Radar\Radar.cpp" />
     <ClCompile Include="Features\Chams\Chams.cpp" />
+    <ClCompile Include="Features\Aimbot\Aimbot.cpp" />
     <ClCompile Include="Features\Glow\Glow.cpp" />
     <ClCompile Include="Features\Vars.cpp" />
     <ClCompile Include="Features\Menu\Menu.cpp" />
@@ -57,6 +58,7 @@
     <ClInclude Include="Features\ESP\ESP.h" />
     <ClInclude Include="Features\Radar\Radar.h" />
     <ClInclude Include="Features\Chams\Chams.h" />
+    <ClInclude Include="Features\Aimbot\Aimbot.h" />
     <ClInclude Include="Features\Glow\Glow.h" />
     <ClInclude Include="Hooks\Hooks.h" />
     <ClInclude Include="Hooks\Client\Client.h" />

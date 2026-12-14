@@ -2,6 +2,7 @@
 
 void Vars::Reset()
 {
+	Aimbot = { };
 	NoSpread = { };
 	Movement = { };
 	Speed = { };

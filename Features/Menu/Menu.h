@@ -51,7 +51,9 @@ private:
 
 private:
 	//Pages
-	void PageCombat();
+	void PageAimbot();
+	void PageTargets();
+	void PageAccuracy();
 	void PageMovement();
 	void PagePlayers();
 	void PageInfected();

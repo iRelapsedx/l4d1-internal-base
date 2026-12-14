@@ -1,5 +1,6 @@
 #include "TerrorPlayer.h"
 
+#include "../../Features/Aimbot/Aimbot.h"
 #include "../../Features/Movement/Movement.h"
 #include "../../Features/NoSpread/NoSpread.h"
 
@@ -21,6 +22,7 @@ bool __fastcall TerrorPlayer::CreateMove::Detour(C_TerrorPlayer* pThis, void* ed
 
 		if (pWeapon)
 		{
+			F::Aimbot.Run(pThis, pWeapon, pCmd);
 			F::NoSpread.Run(pThis, pWeapon, pCmd);
 		}
 	}
