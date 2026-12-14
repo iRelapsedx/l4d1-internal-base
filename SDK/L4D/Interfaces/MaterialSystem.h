@@ -213,7 +213,7 @@ public:
 	virtual MaterialHandle_t				InvalidMaterial() const = 0;
 	virtual IMaterial*						GetMaterial(MaterialHandle_t h) const = 0;
 	virtual int								GetNumMaterials() const = 0;
-	virtual ITexture*						FindTexture(char const* pTextureName, const char* pTextureGroupName, bool complain = true) = 0;
+	virtual ITexture*						FindTexture(char const* pTextureName, const char* pTextureGroupName, bool complain = true, int nAdditionalCreationFlags = 0) = 0;
 	virtual bool							IsTextureLoaded(char const* pTextureName) const = 0;
 	virtual ITexture*						CreateProceduralTexture(const char* pTextureName, const char* pTextureGroupName, int w, int h, ImageFormat fmt, int nFlags) = 0;
 	virtual void							BeginRenderTargetAllocation() = 0;
