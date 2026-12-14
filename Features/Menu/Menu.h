@@ -2,6 +2,8 @@
 
 #include "../../SDK/SDK.h"
 
+namespace Vars { struct ChamsGroup_t; }
+
 class CFeatures_Menu
 {
 public:
@@ -57,6 +59,9 @@ private:
 	void PageItems();
 	void PageESP();
 	void PageView();
+	void PageChams();
+	void PageChamsInfected();
+	void PageChamsWitches();
 	void PageRadar();
 	void PageRadarInfected();
 	void PageSettings();
@@ -73,6 +78,7 @@ private:
 	void Colorpicker(const char* szLabel, Color& clrValue);
 	void Binder(const char* szLabel, int& nKey);
 	bool Button(const char* szLabel);
+	void ChamsGroup(Vars::ChamsGroup_t& Group); //What all the chams have in common
 
 	//Popups are drawn last so they end up on top of everything
 	void Popup();

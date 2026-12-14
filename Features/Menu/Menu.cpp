@@ -115,6 +115,11 @@ const std::vector<CFeatures_Menu::Section_t>& CFeatures_Menu::GetSections() cons
 			{ "General", &CFeatures_Menu::PageESP },
 			{ "View", &CFeatures_Menu::PageView }
 		} },
+		{ "Chams", MenuIcons::Figure, {
+			{ "General", &CFeatures_Menu::PageChams },
+			{ "Infected", &CFeatures_Menu::PageChamsInfected },
+			{ "Witches", &CFeatures_Menu::PageChamsWitches }
+		} },
 		{ "Radar", MenuIcons::Radar, {
 			{ "General", &CFeatures_Menu::PageRadar },
 			{ "Infected", &CFeatures_Menu::PageRadarInfected }
@@ -212,6 +217,33 @@ void CFeatures_Menu::PageWitches()
 	Checkbox("Offscreen arrows", Vars::Witches.m_bArrows);
 	Combobox("Box", Vars::Witches.m_nBox, szBox, 3);
 	Combobox("Lines", Vars::Witches.m_nLines, szLines, 4);
+}
+
+void CFeatures_Menu::PageChams()
+{
+	BeginGroup("Chams", 0);
+	Checkbox("Enabled", Vars::Chams.m_bEnabled);
+	Checkbox("Suppress lighting", Vars::Chams.m_bSuppressLighting);
+
+	BeginGroup("Players", 1);
+	ChamsGroup(Vars::Chams.m_Players);
+	Checkbox("Active weapon", Vars::Chams.m_bActiveWeapon);
+	Checkbox("Ignore team", Vars::Chams.m_bIgnoreTeam);
+}
+
+void CFeatures_Menu::PageChamsInfected()
+{
+	BeginGroup("Common infected", 0);
+	ChamsGroup(Vars::Chams.m_Commons);
+
+	BeginGroup("Special infected", 1);
+	ChamsGroup(Vars::Chams.m_Specials);
+}
+
+void CFeatures_Menu::PageChamsWitches()
+{
+	BeginGroup("Witches", 0);
+	ChamsGroup(Vars::Chams.m_Witches);
 }
 
 void CFeatures_Menu::PageRadar()
@@ -653,6 +685,16 @@ bool CFeatures_Menu::Button(const char* szLabel)
 	m_nCurY += Layout::ButtonH;
 
 	return bClicked;
+}
+
+void CFeatures_Menu::ChamsGroup(Vars::ChamsGroup_t& Group)
+{
+	static const char* const szMaterials[] = { "Original", "Debug", "Shaded", "Shiny", "Flat" };
+
+	Checkbox("Enabled", Group.m_bEnabled);
+	Checkbox("Through walls", Group.m_bIgnoreZ);
+	Combobox("Material", Group.m_nMaterial, szMaterials, 5);
+	Slider("Alpha", Group.m_nAlpha, 10, 100);
 }
 
 #pragma endregion

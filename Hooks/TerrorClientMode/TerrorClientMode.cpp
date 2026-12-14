@@ -1,18 +1,23 @@
 #include "TerrorClientMode.h"
 
+#include "../../Features/Chams/Chams.h"
 #include "../../Features/Vars.h"
 
 using namespace Hooks;
 
 void __fastcall TerrorClientMode::DoPostScreenSpaceEffects::Detour(void* ecx, void* edx, const void* pSetup)
 {
+	F::Chams.Render();
+
 	Func.Original<FN>()(ecx, edx, pSetup);
 }
 
 //Args straight from IDA
 void __fastcall TerrorClientMode::ApplyEntityGlowEffects::Detour(void* ecx, void* edx, int a3, int a4, float a5, float a6, int a7, int a8, int a9)
 {
+	F::Chams.SetGameGlow(true);
 	Func.Original<FN>()(ecx, edx, a3, a4, a5, a6, a7, a8, a9);
+	F::Chams.SetGameGlow(false);
 }
 
 float __fastcall TerrorClientMode::GetViewModelFOV::Detour(void* ecx, void* edx)

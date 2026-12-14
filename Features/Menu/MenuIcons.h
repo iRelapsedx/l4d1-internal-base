@@ -101,6 +101,25 @@ namespace MenuIcons
 		"......1331......"
 	};
 
+	inline const char* const Figure[Size] = {
+		".......11.......",
+		".....2BFFB2.....",
+		".....CFFCDC.....",
+		"....4FFF93F4....",
+		"....6FFF9.F6....",
+		"....3FFF97F3....",
+		".....8FFEF8.....",
+		"......5AA5......",
+		"......3663......",
+		"....5DFFFFD5....",
+		"...7FFFFA4BF7...",
+		"..4FFFFF9..8F4..",
+		"..CFFFFF9...BC..",
+		".3FFFFFF9...4F3.",
+		".5FFFFFFFFFFFF5.",
+		".14444444444441."
+	};
+
 	inline const char* const Check[Size] = {
 		"................",
 		"................",

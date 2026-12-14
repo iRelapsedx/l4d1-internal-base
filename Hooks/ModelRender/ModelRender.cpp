@@ -1,14 +1,22 @@
 #include "ModelRender.h"
 
+#include "../../Features/Chams/Chams.h"
+
 using namespace Hooks;
 
 void __fastcall ModelRender::ForcedMaterialOverride::Detour(void* ecx, void* edx, IMaterial* newMaterial, OverrideType_t nOverrideType)
 {
+	if (F::Chams.IsBlocked(newMaterial))
+		return;
+
 	Table.Original<FN>(Index)(ecx, edx, newMaterial, nOverrideType);
 }
 
 void __fastcall ModelRender::DrawModelExecute::Detour(void* ecx, void* edx, const DrawModelState_t& state, const ModelRenderInfo_t& pInfo, matrix3x4_t* pCustomBoneToWorld)
 {
+	if (pInfo.entity_index > 0 && F::Chams.IsHidden(I::EntityList->GetClientEntity(pInfo.entity_index)))
+		return;
+
 	Table.Original<FN>(Index)(ecx, edx, state, pInfo, pCustomBoneToWorld);
 }
 

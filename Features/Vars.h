@@ -43,6 +43,14 @@ namespace Vars
 		RADAR_CIRCLE
 	};
 
+	enum EMaterial {
+		MATERIAL_ORIGINAL = 0,
+		MATERIAL_DEBUG,
+		MATERIAL_SHADED,
+		MATERIAL_SHINY,
+		MATERIAL_FLAT
+	};
+
 	struct NoSpread_t {
 		bool m_bEnabled = true;
 		bool m_bSpread = true;
@@ -139,6 +147,24 @@ namespace Vars
 		RadarIcon_t m_Witches = { };
 	};
 
+	struct ChamsGroup_t {
+		bool m_bEnabled = true;
+		bool m_bIgnoreZ = false;
+		int m_nMaterial = MATERIAL_FLAT;
+		int m_nAlpha = 20; //Percent
+	};
+
+	struct Chams_t {
+		bool m_bEnabled = true;
+		bool m_bSuppressLighting = true;
+		bool m_bIgnoreTeam = false;
+		bool m_bActiveWeapon = true;
+		ChamsGroup_t m_Players = { };
+		ChamsGroup_t m_Commons = { };
+		ChamsGroup_t m_Specials = { };
+		ChamsGroup_t m_Witches = { };
+	};
+
 	struct View_t {
 		bool m_bNoVisualRecoil = true;
 		bool m_bViewmodelFOV = true;
@@ -160,6 +186,7 @@ namespace Vars
 	inline Witches_t Witches;
 	inline Items_t Items;
 	inline Radar_t Radar;
+	inline Chams_t Chams;
 	inline View_t View;
 	inline Menu_t Menu;
 

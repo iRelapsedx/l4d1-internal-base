@@ -1,5 +1,7 @@
 #include "Entry.h"
 
+#include "../Features/Chams/Chams.h"
+
 void CGlobal_ModuleEntry::Load()
 {
 	while (!GetModuleHandleA("serverbrowser.dll"))
@@ -34,5 +36,6 @@ void CGlobal_ModuleEntry::Load()
 	}
 
 	G::Draw.Init();
+	F::Chams.Init();
 	G::Hooks.Init();
 }

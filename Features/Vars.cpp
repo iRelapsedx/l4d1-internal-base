@@ -12,6 +12,7 @@ void Vars::Reset()
 	Witches = { };
 	Items = { };
 	Radar = { };
+	Chams = { };
 	View = { };
 	Menu = { };
 }
