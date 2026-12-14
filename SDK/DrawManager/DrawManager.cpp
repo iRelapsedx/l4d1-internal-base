@@ -143,6 +143,8 @@ void CGlobal_DrawManager::OutlinedCircle(const int x, const int y, const int rad
 
 void CGlobal_DrawManager::Circle(const int x, const int y, const int radius, const int segments, const Color clr)
 {
+	static int nTexture = I::MatSystemSurface->CreateNewTextureID(true);
+
 	std::vector<Vertex_t> vecVertices = { };
 
 	const float flStep = (6.28318530718f / static_cast<float>(segments));
@@ -152,6 +154,7 @@ void CGlobal_DrawManager::Circle(const int x, const int y, const int radius, con
 
 	if (!vecVertices.empty())
 	{
+		I::MatSystemSurface->DrawSetTexture(nTexture);
 		I::MatSystemSurface->DrawSetColor(clr);
 		I::MatSystemSurface->DrawTexturedPolygon(segments, vecVertices.data());
 	}

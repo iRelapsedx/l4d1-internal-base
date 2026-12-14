@@ -123,7 +123,7 @@ void CFeatures_ESP::RenderPlayer(C_TerrorPlayer* pLocal, C_TerrorPlayer* pPlayer
 
 	const Color clrTeam = bIsSurvivor ? g_clrSurvivor : g_clrInfected;
 
-	if (Vars::Players.m_bArrows)
+	if (Vars::Players.m_bArrows && (bIsSurvivor || pPlayer->GetHealth() <= pPlayer->GetMaxHealth()))
 		DrawArrow(pLocal->WorldSpaceCenter(), pPlayer->WorldSpaceCenter(), clrTeam);
 
 	int x, y, w, h;
@@ -209,7 +209,7 @@ void CFeatures_ESP::RenderSpecial(C_TerrorPlayer* pLocal, C_TerrorPlayer* pSpeci
 	if (pSpecial->deadflag())
 		return;
 
-	if (Vars::Specials.m_bArrows)
+	if (Vars::Specials.m_bArrows && pSpecial->GetHealth() <= pSpecial->GetMaxHealth())
 		DrawArrow(pLocal->WorldSpaceCenter(), pSpecial->WorldSpaceCenter(), g_clrInfected);
 
 	int x, y, w, h;

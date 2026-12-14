@@ -38,6 +38,11 @@ namespace Vars
 		ITEMS_3D
 	};
 
+	enum ERadar {
+		RADAR_SQUARE = 0,
+		RADAR_CIRCLE
+	};
+
 	struct NoSpread_t {
 		bool m_bEnabled = true;
 		bool m_bSpread = true;
@@ -114,6 +119,26 @@ namespace Vars
 		bool m_bThrowables = true;
 	};
 
+	struct RadarIcon_t {
+		bool m_bEnabled = true;
+		bool m_bOutlines = true;
+		int m_nSize = 24;
+	};
+
+	struct Radar_t {
+		bool m_bEnabled = true;
+		bool m_bCenterLines = true;
+		int m_nStyle = RADAR_CIRCLE;
+		int m_nRange = 1600;        //Distance from the center to the edge
+		int m_nSize = 110;          //Same, but in pixels
+		int m_nX = 200, m_nY = 200; //The center
+		bool m_bIgnoreTeam = false;
+		RadarIcon_t m_Players = { };
+		RadarIcon_t m_Commons = { true, true, 4 };
+		RadarIcon_t m_Specials = { };
+		RadarIcon_t m_Witches = { };
+	};
+
 	struct View_t {
 		bool m_bNoVisualRecoil = true;
 		bool m_bViewmodelFOV = true;
@@ -134,6 +159,7 @@ namespace Vars
 	inline Specials_t Specials;
 	inline Witches_t Witches;
 	inline Items_t Items;
+	inline Radar_t Radar;
 	inline View_t View;
 	inline Menu_t Menu;
 

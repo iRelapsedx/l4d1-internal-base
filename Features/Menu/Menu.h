@@ -57,6 +57,8 @@ private:
 	void PageItems();
 	void PageESP();
 	void PageView();
+	void PageRadar();
+	void PageRadarInfected();
 	void PageSettings();
 
 	//Layout

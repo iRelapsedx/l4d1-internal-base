@@ -1,6 +1,7 @@
 #include "Menu.h"
 
 #include "MenuIcons.h"
+#include "../Radar/Radar.h"
 #include "../Vars.h"
 
 namespace Layout
@@ -114,6 +115,10 @@ const std::vector<CFeatures_Menu::Section_t>& CFeatures_Menu::GetSections() cons
 			{ "General", &CFeatures_Menu::PageESP },
 			{ "View", &CFeatures_Menu::PageView }
 		} },
+		{ "Radar", MenuIcons::Radar, {
+			{ "General", &CFeatures_Menu::PageRadar },
+			{ "Infected", &CFeatures_Menu::PageRadarInfected }
+		} },
 		{ "Movement", MenuIcons::Bolt, {
 			{ "Movement", &CFeatures_Menu::PageMovement }
 		} },
@@ -130,6 +135,7 @@ const std::vector<CFeatures_Menu::Section_t>& CFeatures_Menu::GetSections() cons
 static const char* const szHealth[] = { "Off", "Text", "Bar", "Text & bar" };
 static const char* const szBox[] = { "Off", "2D", "3D" };
 static const char* const szLines[] = { "Off", "Bottom", "Top", "Center" };
+static const char* const szRadar[] = { "Square", "Circle" };
 static const char* const szItems[] = { "Off", "Name", "Name + 2D box", "Name + 3D box" };
 
 void CFeatures_Menu::PageCombat()
@@ -208,6 +214,42 @@ void CFeatures_Menu::PageWitches()
 	Combobox("Lines", Vars::Witches.m_nLines, szLines, 4);
 }
 
+void CFeatures_Menu::PageRadar()
+{
+	BeginGroup("Radar", 0);
+	Checkbox("Enabled", Vars::Radar.m_bEnabled);
+	Checkbox("Center lines", Vars::Radar.m_bCenterLines);
+	Combobox("Style", Vars::Radar.m_nStyle, szRadar, 2);
+	Slider("Range", Vars::Radar.m_nRange, 200, 3500);
+	Slider("Size", Vars::Radar.m_nSize, 30, 200);
+
+	BeginGroup("Players", 1);
+	Checkbox("Enabled", Vars::Radar.m_Players.m_bEnabled);
+	Checkbox("Ignore team", Vars::Radar.m_bIgnoreTeam);
+	Checkbox("Icon outlines", Vars::Radar.m_Players.m_bOutlines);
+	Slider("Icon size", Vars::Radar.m_Players.m_nSize, 18, 34);
+}
+
+void CFeatures_Menu::PageRadarInfected()
+{
+	constexpr int nContentH = (Layout::RowH * 2) + Layout::SliderH;
+
+	BeginGroup("Common infected", 0, nContentH);
+	Checkbox("Enabled", Vars::Radar.m_Commons.m_bEnabled);
+	Checkbox("Icon outlines", Vars::Radar.m_Commons.m_bOutlines);
+	Slider("Icon size", Vars::Radar.m_Commons.m_nSize, 4, 8);
+
+	BeginGroup("Witches", 0);
+	Checkbox("Enabled", Vars::Radar.m_Witches.m_bEnabled);
+	Checkbox("Icon outlines", Vars::Radar.m_Witches.m_bOutlines);
+	Slider("Icon size", Vars::Radar.m_Witches.m_nSize, 18, 34);
+
+	BeginGroup("Special infected", 1);
+	Checkbox("Enabled", Vars::Radar.m_Specials.m_bEnabled);
+	Checkbox("Icon outlines", Vars::Radar.m_Specials.m_bOutlines);
+	Slider("Icon size", Vars::Radar.m_Specials.m_nSize, 18, 34);
+}
+
 void CFeatures_Menu::PageESP()
 {
 	BeginGroup("ESP", 0);
@@ -275,6 +317,10 @@ void CFeatures_Menu::Render()
 		m_nX = m_nMouseX - m_nDragX;
 		m_nY = m_nMouseY - m_nDragY;
 	}
+	else if (m_pActive == &F::Radar)
+	{
+		F::Radar.MoveTo(m_nMouseX - m_nDragX, m_nMouseY - m_nDragY);
+	}
 
 	m_nX = U::Math.Max(0, U::Math.Min(m_nX, G::Draw.m_nScreenW - Layout::TotalW));
 	m_nY = U::Math.Max(0, U::Math.Min(m_nY, G::Draw.m_nScreenH - Layout::TotalH));
@@ -289,6 +335,18 @@ void CFeatures_Menu::Render()
 		m_nDragX = m_nMouseX - m_nX;
 		m_nDragY = m_nMouseY - m_nY;
 	}
+
+	//The radar can be grabbed anywhere the menu doesn't cover it
+	const bool bOnRadar = F::Radar.IsInside(m_nMouseX, m_nMouseY) && !IsInside(m_nX, m_nY, Layout::TotalW, Layout::TotalH);
+
+	if (bOnRadar && IsClicked(m_nMouseX, m_nMouseY, 1, 1))
+	{
+		m_pActive = &F::Radar;
+		m_nDragX = m_nMouseX - Vars::Radar.m_nX;
+		m_nDragY = m_nMouseY - Vars::Radar.m_nY;
+	}
+
+	F::Radar.SetHighlighted(m_pActive == &F::Radar || (bOnRadar && IsHovered(m_nMouseX, m_nMouseY, 1, 1)));
 
 	Popup();
 
