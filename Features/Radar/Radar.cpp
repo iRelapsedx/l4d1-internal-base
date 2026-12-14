@@ -138,8 +138,9 @@ void CFeatures_Radar::DrawWindow()
 
 	if (Vars::Radar.m_bCenterLines)
 	{
-		G::Draw.Line(x - nSize, y, x + nSize - 1, y, clrLine);
-		G::Draw.Line(x, y - nSize, x, y + nSize - 1, clrLine);
+		//The first pixel of a line is drawn and the last one is not, so this stays inside the outline on every side
+		G::Draw.Line(x - nSize + 1, y, x + nSize - 1, y, clrLine);
+		G::Draw.Line(x, y - nSize + 1, x, y + nSize - 1, clrLine);
 	}
 
 	if (bCircle)
