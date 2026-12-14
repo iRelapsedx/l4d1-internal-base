@@ -206,3 +206,10 @@ void CGlobal_DrawManager::Texture(const int x, const int y, const int nSize, con
 		}
 	}
 }
+
+void CGlobal_DrawManager::TextureID(const int x, const int y, const int nSize, const int nTexture)
+{
+	I::MatSystemSurface->DrawSetColor({ 255u, 255u, 255u, 255u });
+	I::MatSystemSurface->DrawSetTexture(nTexture);
+	I::MatSystemSurface->DrawTexturedRect(x, y, x + nSize, y + nSize);
+}

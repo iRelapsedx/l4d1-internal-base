@@ -1,6 +1,7 @@
 #include "Radar.h"
 
 #include "../Menu/Menu.h"
+#include "../../SDK/Avatars/Avatars.h"
 
 static const Color g_clrSurvivor = { 15, 150, 150, 255 };
 static const Color g_clrInfected = { 255, 64, 64, 255 };
@@ -56,7 +57,7 @@ void CFeatures_Radar::Render()
 			case SurvivorBot:
 			{
 				if (Vars::Radar.m_Players.m_bEnabled)
-					DrawPlayer(pLocal, pEntity->As<C_TerrorPlayer*>());
+					DrawPlayer(pLocal, pEntity->As<C_TerrorPlayer*>(), n);
 
 				break;
 			}
@@ -149,7 +150,7 @@ void CFeatures_Radar::DrawWindow()
 		G::Draw.OutlinedRect(x - nSize, y - nSize, nSize * 2, nSize * 2, clrLine);
 }
 
-void CFeatures_Radar::DrawPlayer(C_TerrorPlayer* pLocal, C_TerrorPlayer* pPlayer)
+void CFeatures_Radar::DrawPlayer(C_TerrorPlayer* pLocal, C_TerrorPlayer* pPlayer, const int nIndex)
 {
 	const int nTeam = pPlayer->GetTeamNumber();
 
@@ -159,16 +160,18 @@ void CFeatures_Radar::DrawPlayer(C_TerrorPlayer* pLocal, C_TerrorPlayer* pPlayer
 	if (Vars::Radar.m_bIgnoreTeam && nTeam == pLocal->GetTeamNumber())
 		return;
 
+	const int nAvatar = (Vars::Radar.m_nIconType == Vars::ICON_AVATAR) ? G::Avatars.Get(nIndex) : -1;
+
 	if (nTeam != TEAM_SURVIVOR)
 	{
-		DrawSpecial(pPlayer, Vars::Radar.m_Players);
+		DrawSpecial(pPlayer, Vars::Radar.m_Players, nAvatar);
 		return;
 	}
 
 	//Bill, Zoey, Francis and Louis
 	const int nCharacter = pPlayer->m_survivorCharacter();
 
-	DrawIcon(pPlayer->GetAbsOrigin(), (nCharacter >= 0 && nCharacter <= 3) ? nCharacter : TEXTURE_NONE, Vars::Radar.m_Players, g_clrSurvivor, g_clrSurvivor);
+	DrawIcon(pPlayer->GetAbsOrigin(), (nCharacter >= 0 && nCharacter <= 3) ? nCharacter : TEXTURE_NONE, Vars::Radar.m_Players, g_clrSurvivor, g_clrSurvivor, nAvatar);
 }
 
 void CFeatures_Radar::DrawCommon(C_Infected* pInfected)
@@ -179,7 +182,7 @@ void CFeatures_Radar::DrawCommon(C_Infected* pInfected)
 	DrawIcon(pInfected->GetAbsOrigin(), TEXTURE_NONE, Vars::Radar.m_Commons, g_clrInfected, { 0, 0, 0, 255 });
 }
 
-void CFeatures_Radar::DrawSpecial(C_TerrorPlayer* pSpecial, const Vars::RadarIcon_t& Icon)
+void CFeatures_Radar::DrawSpecial(C_TerrorPlayer* pSpecial, const Vars::RadarIcon_t& Icon, const int nAvatar)
 {
 	if (pSpecial->GetHealth() > pSpecial->GetMaxHealth())
 		return;
@@ -187,7 +190,7 @@ void CFeatures_Radar::DrawSpecial(C_TerrorPlayer* pSpecial, const Vars::RadarIco
 	//Smoker, Boomer, Hunter, Witch and Tank start at 1, their textures at 4
 	const int nClass = pSpecial->m_zombieClass();
 
-	DrawIcon(pSpecial->GetAbsOrigin(), (nClass >= 1 && nClass <= 5) ? (nClass + 3) : TEXTURE_NONE, Icon, g_clrInfected, g_clrInfected);
+	DrawIcon(pSpecial->GetAbsOrigin(), (nClass >= 1 && nClass <= 5) ? (nClass + 3) : TEXTURE_NONE, Icon, g_clrInfected, g_clrInfected, nAvatar);
 }
 
 void CFeatures_Radar::DrawWitch(C_Witch* pWitch)
@@ -201,7 +204,7 @@ void CFeatures_Radar::DrawWitch(C_Witch* pWitch)
 	DrawIcon(pWitch->GetAbsOrigin(), TEXTURE_WITCH, Vars::Radar.m_Witches, g_clrInfected, (pWitch->m_rage() >= 1.0f) ? g_clrAngry : g_clrInfected);
 }
 
-void CFeatures_Radar::DrawIcon(const Vector& vOrigin, const int nTexture, const Vars::RadarIcon_t& Icon, const Color& clrFill, const Color& clrOutline)
+void CFeatures_Radar::DrawIcon(const Vector& vOrigin, const int nTexture, const Vars::RadarIcon_t& Icon, const Color& clrFill, const Color& clrOutline, const int nAvatar)
 {
 	float flX, flY;
 	WorldToRadar(vOrigin, flX, flY);
@@ -210,7 +213,9 @@ void CFeatures_Radar::DrawIcon(const Vector& vOrigin, const int nTexture, const 
 	const int x = Vars::Radar.m_nX + static_cast<int>(flX) - (nSize / 2);
 	const int y = Vars::Radar.m_nY + static_cast<int>(flY) - (nSize / 2);
 
-	if (nTexture == TEXTURE_NONE)
+	if (nAvatar != -1)
+		G::Draw.TextureID(x, y, nSize, nAvatar);
+	else if (nTexture == TEXTURE_NONE)
 		G::Draw.Rect(x, y, nSize, nSize, clrFill);
 	else
 		G::Draw.Texture(x, y, nSize, nTexture);

@@ -11,7 +11,7 @@ namespace Layout
 	constexpr int ContentW = 485;
 	constexpr int Gap = 9;
 	constexpr int TotalW = SidebarW + Gap + ContentW;
-	constexpr int TotalH = 504;
+	constexpr int TotalH = 543;
 	constexpr int HeaderH = 42;
 
 	constexpr int NavRowH = 39;
@@ -26,6 +26,7 @@ namespace Layout
 	constexpr int ComboH = 69;
 	constexpr int SliderH = 50;
 	constexpr int ButtonH = 42;
+	constexpr int LabelH = 24;
 
 	constexpr int ComboItemH = 26;
 
@@ -137,6 +138,9 @@ const std::vector<CFeatures_Menu::Section_t>& CFeatures_Menu::GetSections() cons
 		} },
 		{ "Settings", MenuIcons::Gear, {
 			{ "Settings", &CFeatures_Menu::PageSettings }
+		} },
+		{ "Credits", MenuIcons::Heart, {
+			{ "Credits", &CFeatures_Menu::PageCredits }
 		} }
 	};
 
@@ -350,6 +354,8 @@ void CFeatures_Menu::PageGlowItems()
 
 void CFeatures_Menu::PageRadar()
 {
+	static const char* const szIcons[] = { "Default", "Steam avatar" };
+
 	BeginGroup("Radar", 0);
 	Checkbox("Enabled", Vars::Radar.m_bEnabled);
 	Checkbox("Center lines", Vars::Radar.m_bCenterLines);
@@ -361,6 +367,7 @@ void CFeatures_Menu::PageRadar()
 	Checkbox("Enabled", Vars::Radar.m_Players.m_bEnabled);
 	Checkbox("Ignore team", Vars::Radar.m_bIgnoreTeam);
 	Checkbox("Icon outlines", Vars::Radar.m_Players.m_bOutlines);
+	Combobox("Icon type", Vars::Radar.m_nIconType, szIcons, 2);
 	Slider("Icon size", Vars::Radar.m_Players.m_nSize, 18, 34);
 }
 
@@ -430,6 +437,56 @@ void CFeatures_Menu::PageSettings()
 		Vars::Reset();
 }
 
+void CFeatures_Menu::PageCredits()
+{
+	struct Credit_t {
+		const char* m_szName;
+		const char* m_szLink; //Can be left out
+		int m_nColumn;
+		std::vector<const char*> m_vecWork;
+	};
+
+	static const std::vector<Credit_t> vecCredits = {
+		{ "iRelapsedx", "github.com/iRelapsedx", 0, {
+			"Menu base",
+			"New features",
+			"Aimbot and accuracy",
+			"ESP and radar",
+			"Chams and glow",
+			"Movement and view"
+		} },
+		{ "Lak3", "github.com/Lak3", 1, {
+			"Original l4d1-internal-base",
+			"SDK and interfaces",
+			"Hooks, offsets and netvars",
+			"Drawing, math and utilities",
+			"First ESP, no-spread and speed"
+		} },
+		{ "Weave", nullptr, 1, {
+			"Menu design and inspiration"
+		} },
+		{ "OfficialModdz", nullptr, 1, {
+			"Testing and finding bugs"
+		} }
+	};
+
+	for (const Credit_t& Credit : vecCredits)
+	{
+		const int nLines = static_cast<int>(Credit.m_vecWork.size()) + (Credit.m_szLink ? 1 : 0);
+
+		BeginGroup(Credit.m_szName, Credit.m_nColumn, nLines * Layout::LabelH);
+
+		if (Credit.m_szLink)
+			Label(Credit.m_szLink, Vars::Menu.m_clrAccent);
+
+		for (const char* const szWork : Credit.m_vecWork)
+			Label(szWork, Theme::Text);
+	}
+
+	BeginGroup("Developer", 0, Layout::RowH);
+	Checkbox("Display info", Vars::Menu.m_bDisplayInfo);
+}
+
 #pragma endregion
 
 #pragma region Layout
@@ -497,7 +554,7 @@ void CFeatures_Menu::Sidebar()
 	const Color clrAccent = Vars::Menu.m_clrAccent;
 
 	RoundedRect(m_nX, m_nY, SidebarW, TotalH, Theme::Panel);
-	Text(EFonts::MENU_LOGO, m_nX + (SidebarW / 2), m_nY + 20, clrAccent, TXT_CENTERXY, "POLONIUM");
+	Text(EFonts::MENU_LOGO, m_nX + (SidebarW / 2), m_nY + 20, clrAccent, TXT_CENTERXY, "NITROGEN");
 	G::Draw.Rect(m_nX, m_nY + HeaderH - 2, SidebarW, 2, clrAccent);
 
 	const std::vector<Section_t>& vecSections = GetSections();
@@ -791,6 +848,13 @@ bool CFeatures_Menu::Button(const char* szLabel)
 	m_nCurY += Layout::ButtonH;
 
 	return bClicked;
+}
+
+void CFeatures_Menu::Label(const char* szText, const Color& clr)
+{
+	Text(EFonts::MENU_ITEM, m_nCurX, m_nCurY + (Layout::LabelH / 2), clr, TXT_CENTERY, szText);
+
+	m_nCurY += Layout::LabelH;
 }
 
 void CFeatures_Menu::ChamsGroup(Vars::ChamsGroup_t& Group)

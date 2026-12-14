@@ -20,12 +20,13 @@ public:
 
 private:
 	void DrawWindow();
-	void DrawPlayer(C_TerrorPlayer* pLocal, C_TerrorPlayer* pPlayer);
+	void DrawPlayer(C_TerrorPlayer* pLocal, C_TerrorPlayer* pPlayer, const int nIndex);
 	void DrawCommon(C_Infected* pInfected);
-	void DrawSpecial(C_TerrorPlayer* pSpecial, const Vars::RadarIcon_t& Icon);
+	void DrawSpecial(C_TerrorPlayer* pSpecial, const Vars::RadarIcon_t& Icon, const int nAvatar = -1);
 	void DrawWitch(C_Witch* pWitch);
 
-	void DrawIcon(const Vector& vOrigin, const int nTexture, const Vars::RadarIcon_t& Icon, const Color& clrFill, const Color& clrOutline);
+	//An avatar is drawn instead of the texture if there is one
+	void DrawIcon(const Vector& vOrigin, const int nTexture, const Vars::RadarIcon_t& Icon, const Color& clrFill, const Color& clrOutline, const int nAvatar = -1);
 	void WorldToRadar(const Vector& vOrigin, float& x, float& y) const;
 
 private:

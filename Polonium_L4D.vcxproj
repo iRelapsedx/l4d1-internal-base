@@ -157,6 +157,8 @@
     <ClCompile Include="Features\Chams\Chams.cpp" />
     <ClCompile Include="Features\Aimbot\Aimbot.cpp" />
     <ClCompile Include="Features\Glow\Glow.cpp" />
+    <ClCompile Include="Features\Info\Info.cpp" />
+    <ClCompile Include="SDK\Avatars\Avatars.cpp" />
     <ClCompile Include="Features\Menu\Menu.cpp" />
     <ClCompile Include="Features\Movement\Movement.cpp" />
     <ClCompile Include="Features\NoSpread\NoSpread.cpp" />
@@ -206,6 +208,9 @@
     <ClInclude Include="Features\Chams\Chams.h" />
     <ClInclude Include="Features\Aimbot\Aimbot.h" />
     <ClInclude Include="Features\Glow\Glow.h" />
+    <ClInclude Include="Features\Info\Info.h" />
+    <ClInclude Include="SDK\Avatars\Avatars.h" />
+    <ClInclude Include="SDK\L4D\Interfaces\Steam.h" />
     <ClInclude Include="Features\Menu\Menu.h" />
     <ClInclude Include="Features\Menu\MenuIcons.h" />
     <ClInclude Include="Features\Movement\Movement.h" />

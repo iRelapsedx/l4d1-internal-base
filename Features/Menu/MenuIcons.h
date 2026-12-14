@@ -139,6 +139,25 @@ namespace MenuIcons
 		".......33......."
 	};
 
+	inline const char* const Heart[Size] = {
+		"................",
+		"....12....21....",
+		"..2CFFD55DFFC2..",
+		"..DFFFFFFFFFFD..",
+		".4FFFFFFFFFFFF4.",
+		".8FFFFFFFFFFFF8.",
+		".7FFFFFFFFFFFF7.",
+		".4FFFFFFFFFFFF4.",
+		"..DFFFFFFFFFFD..",
+		"..5FFFFFFFFFF5..",
+		"...AFFFFFFFFA...",
+		"...1BFFFFFFB1...",
+		".....9FFFF9.....",
+		"......5EE5......",
+		".......22.......",
+		"................"
+	};
+
 	inline const char* const Check[Size] = {
 		"................",
 		"................",

@@ -54,6 +54,7 @@ public:
 	void Circle(const int x, const int y, const int radius, const int segments, const Color clr);
 	void Triangle(Vector2D* v, const Color clr);
 	void Texture(const int x, const int y, const int nSize, const int nIndex);
+	void TextureID(const int x, const int y, const int nSize, const int nTexture);
 
 public:
 	int GetFontHeight(const EFonts& font) const;

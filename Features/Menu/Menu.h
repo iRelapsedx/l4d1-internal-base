@@ -70,6 +70,7 @@ private:
 	void PageRadar();
 	void PageRadarInfected();
 	void PageSettings();
+	void PageCredits();
 
 	//Layout
 	void Sidebar();
@@ -83,6 +84,7 @@ private:
 	void Colorpicker(const char* szLabel, Color& clrValue);
 	void Binder(const char* szLabel, int& nKey);
 	bool Button(const char* szLabel);
+	void Label(const char* szText, const Color& clr);
 	void ChamsGroup(Vars::ChamsGroup_t& Group); //What all the chams have in common
 
 	//Popups are drawn last so they end up on top of everything

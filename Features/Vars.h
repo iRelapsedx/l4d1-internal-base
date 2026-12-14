@@ -60,6 +60,11 @@ namespace Vars
 		HITBOX_CHEST
 	};
 
+	enum EIcon {
+		ICON_DEFAULT = 0,
+		ICON_AVATAR
+	};
+
 	enum EMaterial {
 		MATERIAL_ORIGINAL = 0,
 		MATERIAL_DEBUG,
@@ -192,6 +197,7 @@ namespace Vars
 		int m_nSize = 110;          //Same, but in pixels
 		int m_nX = 200, m_nY = 200; //The center
 		bool m_bIgnoreTeam = false;
+		int m_nIconType = ICON_DEFAULT; //Only for players
 		RadarIcon_t m_Players = { };
 		RadarIcon_t m_Commons = { true, true, 4 };
 		RadarIcon_t m_Specials = { };
@@ -247,6 +253,7 @@ namespace Vars
 	struct Menu_t {
 		int m_nKey = VK_INSERT;
 		Color m_clrAccent = { 220, 104, 48, 255 };
+		bool m_bDisplayInfo = false;
 	};
 
 	inline Aimbot_t Aimbot;

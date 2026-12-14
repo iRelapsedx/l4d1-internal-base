@@ -24,9 +24,14 @@ private:
 public:
 	char name[32];
 	int  userid;
+	char guid[33];
+	unsigned int friendsID; //The account part of a SteamID, 0 for bots
+	char friendsName[32];
+	bool fakeplayer;
+	bool ishltv;
 
 private:
-	char __pad01[0x150];
+	char __pad01[0x106];
 };
 
 struct color32 {
