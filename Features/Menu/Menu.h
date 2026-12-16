@@ -181,6 +181,11 @@ private:
 	int m_nPage = 0;
 	int m_nExpanded = 1;
 
+	//Pandora's rail: whether it shows the section names, and how far it has slid open (0 - 1)
+	bool m_bRailOpen = false;
+	float m_flRail = 0.0f;
+	unsigned long long m_nRailTick = 0u;
+
 	std::vector<Tab_t> m_vecTabs;       //The design's navigation this frame
 	std::vector<Window_t> m_vecWindows; //The extra windows this frame
 

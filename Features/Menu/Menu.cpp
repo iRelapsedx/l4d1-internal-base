@@ -802,32 +802,25 @@ void CFeatures_Menu::PageThemes()
 	BeginGroup("Design", 0, ComboH);
 	Combobox("Menu design", Vars::Theme.m_nDesign, szDesigns, 5);
 
-	//Each design's own settings
+	//Each design's own settings. Everything after them belongs to the Nitrogen design.
 	switch (GetDesign())
 	{
 		case Vars::DESIGN_MONOLITH:
 		{
-			BeginGroup("Monolith", 0, RowH + LabelH);
+			BeginGroup("Monolith", 0, RowH);
 			Checkbox("Keybinds window", Vars::Theme.m_bMonolithKeybinds);
-			Label("Colors belong to the Nitrogen design", Theme::TextMuted);
 			return;
 		}
 		case Vars::DESIGN_EV0M:
 		{
-			BeginGroup("ev0m", 0, (RowH * 2) + LabelH);
+			BeginGroup("ev0m", 0, RowH * 2);
 			Checkbox("Keybindings window", Vars::Theme.m_bEv0mKeybinds);
 			Checkbox("Spectating window", Vars::Theme.m_bEv0mSpectators);
-			Label("Colors belong to the Nitrogen design", Theme::TextMuted);
 			return;
 		}
 		case Vars::DESIGN_PRIMORDIAL:
 		case Vars::DESIGN_PANDORA:
-		{
-			//No extra windows in these
-			BeginGroup(szDesigns[GetDesign()], 0, LabelH);
-			Label("Colors belong to the Nitrogen design", Theme::TextMuted);
-			return;
-		}
+			return; //Nothing of their own
 		default:
 			break;
 	}
@@ -1314,28 +1307,55 @@ void CFeatures_Menu::DesignPrimordial()
 	DragArea(x, y, w, HeaderH);
 }
 
-//A thin rail of section icons, the pages as tabs on top, a status line at the bottom
+//A thin rail of section icons that slides open to show their names, the pages as tabs on top, a status line at the bottom
 void CFeatures_Menu::DesignPandora()
 {
-	constexpr int RailW = 50;
+	constexpr int RailW = 50; //Closed, with just the icons
 	constexpr int TabRowH = 40;
 	constexpr int IconH = 40;
 	constexpr int StatusH = 20;
+	constexpr int NameX = 44;           //Where the names start, past the icons
+	constexpr int NameFade = 12;        //How much room a name fades in over
+	constexpr float SlideMs = 250.0f;   //How long opening or closing takes
 	static const Color clrStatus = { 15, 14, 21, 255 };
 
 	const int x = m_nX, y = m_nY, w = m_nW, h = m_nH;
 	const int nStatusY = y + h - StatusH;
 	const std::vector<Section_t>& vecSections = GetSections();
 
+	//The arrows at the top open and close the rail
+	const bool bArrowsHot = IsHovered(x, y + 4, RailW, 36);
+
+	if (IsClicked(x, y + 4, RailW, 36))
+		m_bRailOpen = !m_bRailOpen;
+
+	//It slides between its two widths, easing in and out, and turns around from where it is when clicked midway
+	const unsigned long long nNow = GetTickCount64();
+	const float flStep = static_cast<float>(U::Math.Min(nNow - m_nRailTick, 100ull)) / SlideMs;
+
+	m_nRailTick = nNow;
+	m_flRail = U::Math.Clamp(m_flRail + (m_bRailOpen ? flStep : -flStep), 0.0f, 1.0f);
+
+	int nNamesW = 0;
+
+	for (const Section_t& Section : vecSections)
+		nNamesW = U::Math.Max(nNamesW, TextWidth(EFonts::MENU_ITEM, Section.m_szName));
+
+	const int nOpenW = NameX + nNamesW + 8 + NameFade;
+	const float flEased = m_flRail * m_flRail * (3.0f - (2.0f * m_flRail));
+	const int nRailW = RailW + static_cast<int>((static_cast<float>(nOpenW - RailW) * flEased) + 0.5f);
+
 	//Only the window's own corners are round
 	RoundedRect(x, y, w, h, Theme::Background);
-	RoundedRect(x, y, RailW * 2, h - StatusH, Theme::Panel, true, false);
-	G::Draw.Rect(x + RailW, y, RailW, h - StatusH, Theme::Background);
+	RoundedRect(x, y, nRailW + RailW, h - StatusH, Theme::Panel, true, false);
+	G::Draw.Rect(x + nRailW, y, RailW, h - StatusH, Theme::Background);
 	RoundedRect(x, nStatusY, w, StatusH, clrStatus, false, true);
 
-	//Sections down the rail as icons
+	Icon(m_bRailOpen ? MenuIcons::ChevronsLeft : MenuIcons::ChevronsRight, x + (RailW / 2) - 8, y + 14, bArrowsHot ? Theme::TextHot : Theme::TextMuted);
+
+	//Sections down the rail, the names next to the icons while it's open
 	for (int n = 0; n < static_cast<int>(vecSections.size()); n++)
-		m_vecTabs.push_back({ x, y + 46 + (n * IconH), RailW, IconH, n, -1 });
+		m_vecTabs.push_back({ x, y + 46 + (n * IconH), nRailW, IconH, n, -1 });
 
 	for (const Tab_t& Tab : m_vecTabs)
 	{
@@ -1349,6 +1369,13 @@ void CFeatures_Menu::DesignPandora()
 		const Color clr = bSelected ? Theme::Text : (IsHovered(Tab.x, Tab.y, Tab.w, Tab.h) ? Theme::TextHot : Theme::TextMuted);
 
 		Icon(vecSections[Tab.m_nSection].m_pIcon, Tab.x + (RailW / 2) - 8, Tab.y + (IconH / 2) - 8, clr);
+
+		//A name fades in once the rail has room for all of it, so none ever runs past its edge
+		const char* const szName = vecSections[Tab.m_nSection].m_szName;
+		const int nRoom = nRailW - (NameX + TextWidth(EFonts::MENU_ITEM, szName) + 8);
+
+		if (nRoom > 0)
+			Text(EFonts::MENU_ITEM, Tab.x + NameX, Tab.y + (IconH / 2), { clr.r(), clr.g(), clr.b(), (clr.a() * U::Math.Min(nRoom, NameFade)) / NameFade }, TXT_CENTERY, szName);
 	}
 
 	//Pages of the picked section along the top, a dot under the picked one
@@ -1361,7 +1388,7 @@ void CFeatures_Menu::DesignPandora()
 		for (const Page_t& Page : Section.m_vecPages)
 			vecWidths.push_back(TextWidth(EFonts::MENU_ITEM, Page.m_szName));
 
-		const std::vector<int> vecX = SpreadRow(vecWidths, x + RailW + 20, w - RailW - 40, 22, 22, false);
+		const std::vector<int> vecX = SpreadRow(vecWidths, x + nRailW + 20, w - nRailW - 40, 22, 22, false);
 
 		for (int n = 0; n < nPages; n++)
 			m_vecTabs.push_back({ vecX[n] - 6, y, vecWidths[n] + 12, TabRowH, m_nSection, n });
@@ -1387,7 +1414,7 @@ void CFeatures_Menu::DesignPandora()
 			RoundedRectR(Tab.x + (Tab.w / 2) - 3, y + 32, 6, 6, Theme::Accent, 3);
 	}
 
-	G::Draw.Rect(x + RailW + 15, y + TabRowH, w - RailW - 30, 1, Theme::Separator);
+	G::Draw.Rect(x + nRailW + 15, y + TabRowH, w - nRailW - 30, 1, Theme::Separator);
 
 	//The title and the menu key in the status line
 	const std::string strKey = GetKeyName(Vars::Menu.m_nKey);
@@ -1396,10 +1423,10 @@ void CFeatures_Menu::DesignPandora()
 	Text(EFonts::MENU_SMALL, x + w - 5, nStatusY + (StatusH / 2), Theme::Text, TXT_LEFT | TXT_CENTERY, strKey.c_str());
 	Text(EFonts::MENU_SMALL, x + w - 13 - TextWidth(EFonts::MENU_SMALL, strKey.c_str()), nStatusY + (StatusH / 2), Theme::TextMuted, TXT_LEFT | TXT_CENTERY, "Show / hide");
 
-	BeginPage(x + RailW + 15, y + TabRowH + 10, w - RailW - 30, nStatusY - 10, 26, 8, 8);
+	BeginPage(x + nRailW + 15, y + TabRowH + 10, w - nRailW - 30, nStatusY - 10, 26, 8, 8);
 
 	//The tab row past the tabs and the status line act as a title bar
-	DragArea(x + RailW, y, w - RailW, TabRowH);
+	DragArea(x + nRailW, y, w - nRailW, TabRowH);
 	DragArea(x, nStatusY, w, StatusH);
 }
 
