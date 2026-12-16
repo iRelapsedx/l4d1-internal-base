@@ -106,6 +106,24 @@ namespace Vars
 		bool m_bIgnoreCalm = true;
 	};
 
+	struct Triggerbot_t {
+		bool m_bEnabled = false;
+		int m_nKey = 0;    //None means always on
+		int m_nDelay = 0;  //Milliseconds the crosshair has to stay on the target
+		bool m_bHeadOnly = false;
+		bool m_bCommons = true;
+		bool m_bSpecials = true;
+		bool m_bWitches = true;
+		bool m_bIgnoreCalm = true;
+	};
+
+	struct AutoShove_t {
+		bool m_bEnabled = false;
+		int m_nRange = 75; //The game's own shove range (z_gun_range)
+		bool m_bCommons = true;
+		bool m_bSpecials = true;
+	};
+
 	struct NoSpread_t {
 		bool m_bEnabled = true;
 		bool m_bSpread = true;
@@ -257,6 +275,8 @@ namespace Vars
 	};
 
 	inline Aimbot_t Aimbot;
+	inline Triggerbot_t Triggerbot;
+	inline AutoShove_t AutoShove;
 	inline NoSpread_t NoSpread;
 	inline Movement_t Movement;
 	inline Speed_t Speed;

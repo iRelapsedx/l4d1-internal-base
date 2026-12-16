@@ -1,8 +1,10 @@
 #include "TerrorPlayer.h"
 
 #include "../../Features/Aimbot/Aimbot.h"
+#include "../../Features/AutoShove/AutoShove.h"
 #include "../../Features/Movement/Movement.h"
 #include "../../Features/NoSpread/NoSpread.h"
+#include "../../Features/Triggerbot/Triggerbot.h"
 
 using namespace Hooks;
 
@@ -23,6 +25,8 @@ bool __fastcall TerrorPlayer::CreateMove::Detour(C_TerrorPlayer* pThis, void* ed
 		if (pWeapon)
 		{
 			F::Aimbot.Run(pThis, pWeapon, pCmd);
+			F::Triggerbot.Run(pThis, pWeapon, pCmd);
+			F::AutoShove.Run(pThis, pCmd);
 			F::NoSpread.Run(pThis, pWeapon, pCmd);
 		}
 	}

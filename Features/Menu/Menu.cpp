@@ -109,7 +109,9 @@ const std::vector<CFeatures_Menu::Section_t>& CFeatures_Menu::GetSections() cons
 		{ "Combat", MenuIcons::Skull, {
 			{ "Aimbot", &CFeatures_Menu::PageAimbot },
 			{ "Targets", &CFeatures_Menu::PageTargets },
-			{ "Accuracy", &CFeatures_Menu::PageAccuracy }
+			{ "Accuracy", &CFeatures_Menu::PageAccuracy },
+			{ "Triggerbot", &CFeatures_Menu::PageTriggerbot },
+			{ "Auto shove", &CFeatures_Menu::PageAutoShove }
 		} },
 		{ "Visuals", MenuIcons::Eye, {
 			{ "Players", &CFeatures_Menu::PagePlayers },
@@ -213,6 +215,32 @@ void CFeatures_Menu::PageAccuracy()
 
 	BeginGroup("Animations", 1);
 	Checkbox("Disable interpolation", Vars::NoSpread.m_bNoInterp);
+}
+
+void CFeatures_Menu::PageTriggerbot()
+{
+	BeginGroup("General", 0);
+	Checkbox("Enabled", Vars::Triggerbot.m_bEnabled);
+	Binder("Hold key", Vars::Triggerbot.m_nKey);
+	Slider("Delay in ms", Vars::Triggerbot.m_nDelay, 0, 500);
+	Checkbox("Head only", Vars::Triggerbot.m_bHeadOnly);
+
+	BeginGroup("Targets", 1);
+	Checkbox("Common infected", Vars::Triggerbot.m_bCommons);
+	Checkbox("Special infected", Vars::Triggerbot.m_bSpecials);
+	Checkbox("Witches", Vars::Triggerbot.m_bWitches);
+	Checkbox("Ignore calm witches", Vars::Triggerbot.m_bIgnoreCalm);
+}
+
+void CFeatures_Menu::PageAutoShove()
+{
+	BeginGroup("General", 0);
+	Checkbox("Enabled", Vars::AutoShove.m_bEnabled);
+	Slider("Range", Vars::AutoShove.m_nRange, 30, 100);
+
+	BeginGroup("Targets", 1);
+	Checkbox("Common infected", Vars::AutoShove.m_bCommons);
+	Checkbox("Special infected", Vars::AutoShove.m_bSpecials);
 }
 
 void CFeatures_Menu::PageMovement()
@@ -1050,6 +1078,15 @@ bool CFeatures_Menu::IsClicked(int x, int y, int w, int h)
 
 void CFeatures_Menu::SetOpen(bool bOpen)
 {
+	//The game gets no input while the menu is open, and lets go of whatever was held when it opened
+	if (I::InputSystem && bOpen != m_bOpen)
+	{
+		if (bOpen)
+			I::InputSystem->ResetInputState();
+
+		I::InputSystem->EnableInput(!bOpen);
+	}
+
 	m_bOpen = bOpen;
 	m_bMouseDown = false;
 	m_bMousePressed = false;

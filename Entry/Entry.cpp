@@ -32,6 +32,8 @@ void CGlobal_ModuleEntry::Load()
 
 		I::MaterialSystem = U::Interface.Get<IMaterialSystem*>("materialsystem.dll", "VMaterialSystem080");
 
+		I::InputSystem = U::Interface.Get<IInputSystem*>("inputsystem.dll", "InputSystemVersion001");
+
 		I::GlobalVars = reinterpret_cast<CGlobalVarsBase*>(reinterpret_cast<DWORD>(GetModuleHandleA("client.dll")) + (0x5A5A04 - 0xC));
 		XASSERT(I::GlobalVars == nullptr);
 	}

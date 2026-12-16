@@ -3,6 +3,8 @@
 void Vars::Reset()
 {
 	Aimbot = { };
+	Triggerbot = { };
+	AutoShove = { };
 	NoSpread = { };
 	Movement = { };
 	Speed = { };

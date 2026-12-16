@@ -1,6 +1,7 @@
 #pragma once
 
 #include "DrawManager/DrawManager.h"
+#include "L4D/Interfaces/InputSystem.h"
 
 struct WeaponSpawnInfo_t {
 	const wchar_t* m_szName;

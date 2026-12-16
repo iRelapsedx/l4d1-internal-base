@@ -17,6 +17,11 @@ public:
 		return m_bOpen;
 	}
 
+	//For hotkeys, which don't do anything while the menu is open
+	inline bool IsKeyDown(const int nKey) const {
+		return (nKey && !m_bOpen && (GetAsyncKeyState(nKey) & 0x8000));
+	}
+
 private:
 	struct Page_t {
 		const char* m_szName;
@@ -54,6 +59,8 @@ private:
 	void PageAimbot();
 	void PageTargets();
 	void PageAccuracy();
+	void PageTriggerbot();
+	void PageAutoShove();
 	void PageMovement();
 	void PagePlayers();
 	void PageInfected();

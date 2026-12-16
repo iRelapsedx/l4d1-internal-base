@@ -13,6 +13,9 @@ public:
 	//True if this command can't fire anyway and perfect silent wants its angles left alone
 	bool ShouldLeaveAngles(C_TerrorPlayer* pLocal, C_TerrorWeapon* pWeapon, CUserCmd* pCmd);
 
+	//If the weapon is ready by the time the game runs this command
+	bool CanFire(C_TerrorPlayer* pLocal, C_TerrorWeapon* pWeapon, CUserCmd* pCmd);
+
 private:
 	struct Target_t {
 		Vector m_vPos = { };
@@ -28,7 +31,6 @@ private:
 	};
 
 	bool ShouldRun(C_TerrorPlayer* pLocal, C_TerrorWeapon* pWeapon, CUserCmd* pCmd) const;
-	bool CanFire(C_TerrorPlayer* pLocal, C_TerrorWeapon* pWeapon, CUserCmd* pCmd);
 	Vector GetEyePosition(C_TerrorPlayer* pLocal) const;
 
 	//Finding a target

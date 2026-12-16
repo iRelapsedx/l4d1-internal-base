@@ -1,6 +1,7 @@
 #include "CL_Main.h"
 
 #include "../../Features/Vars.h"
+#include "../../Features/Menu/Menu.h"
 
 using namespace Hooks;
 
@@ -8,7 +9,7 @@ void __cdecl CL_Main::CL_Move::Detour(float accumulated_extra_samples, bool bFin
 {
 	Func.Original<FN>()(accumulated_extra_samples, bFinalTick);
 
-	if (Vars::Speed.m_bEnabled && I::EngineClient->IsInGame() && GetAsyncKeyState(Vars::Speed.m_nKey))
+	if (Vars::Speed.m_bEnabled && I::EngineClient->IsInGame() && F::Menu.IsKeyDown(Vars::Speed.m_nKey))
 	{
 		for (int n = 0; n < Vars::Speed.m_nExtraMoves; n++)
 			Func.Original<FN>()(accumulated_extra_samples, bFinalTick);

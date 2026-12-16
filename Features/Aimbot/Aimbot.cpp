@@ -1,6 +1,7 @@
 #include "Aimbot.h"
 
 #include "../Vars.h"
+#include "../Menu/Menu.h"
 
 void CFeatures_Aimbot::Run(C_TerrorPlayer* pLocal, C_TerrorWeapon* pWeapon, CUserCmd* pCmd)
 {
@@ -52,7 +53,7 @@ bool CFeatures_Aimbot::ShouldRun(C_TerrorPlayer* pLocal, C_TerrorWeapon* pWeapon
 		return false;
 
 	//Without a key it's always on
-	if (Vars::Aimbot.m_nKey && !(GetAsyncKeyState(Vars::Aimbot.m_nKey) & 0x8000))
+	if (Vars::Aimbot.m_nKey && !F::Menu.IsKeyDown(Vars::Aimbot.m_nKey))
 		return false;
 
 	if (pLocal->GetTeamNumber() != TEAM_SURVIVOR || !pLocal->CanAttackFull())
