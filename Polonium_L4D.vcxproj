@@ -160,6 +160,8 @@
     <ClCompile Include="Features\Info\Info.cpp" />
     <ClCompile Include="Features\Triggerbot\Triggerbot.cpp" />
     <ClCompile Include="Features\AutoShove\AutoShove.cpp" />
+    <ClCompile Include="Features\Thirdperson\Thirdperson.cpp" />
+    <ClCompile Include="Features\Config\Config.cpp" />
     <ClCompile Include="SDK\Avatars\Avatars.cpp" />
     <ClCompile Include="Features\Menu\Menu.cpp" />
     <ClCompile Include="Features\Movement\Movement.cpp" />
@@ -170,6 +172,7 @@
     <ClCompile Include="Hooks\ModelRenderSystem\ModelRenderSystem.cpp" />
     <ClCompile Include="Hooks\ModelRender\ModelRender.cpp" />
     <ClCompile Include="Hooks\TerrorClientMode\TerrorClientMode.cpp" />
+    <ClCompile Include="Hooks\Input\Input.cpp" />
     <ClCompile Include="Hooks\ClientPrediction\ClientPrediction.cpp" />
     <ClCompile Include="Hooks\Client\Client.cpp" />
     <ClCompile Include="Hooks\CL_Main\CL_Main.cpp" />
@@ -213,7 +216,10 @@
     <ClInclude Include="Features\Info\Info.h" />
     <ClInclude Include="Features\Triggerbot\Triggerbot.h" />
     <ClInclude Include="Features\AutoShove\AutoShove.h" />
+    <ClInclude Include="Features\Thirdperson\Thirdperson.h" />
+    <ClInclude Include="Features\Config\Config.h" />
     <ClInclude Include="SDK\L4D\Interfaces\InputSystem.h" />
+    <ClInclude Include="SDK\L4D\Interfaces\Input.h" />
     <ClInclude Include="SDK\Avatars\Avatars.h" />
     <ClInclude Include="SDK\L4D\Interfaces\Steam.h" />
     <ClInclude Include="Features\Menu\Menu.h" />
@@ -226,6 +232,7 @@
     <ClInclude Include="Hooks\ModelRenderSystem\ModelRenderSystem.h" />
     <ClInclude Include="Hooks\ModelRender\ModelRender.h" />
     <ClInclude Include="Hooks\TerrorClientMode\TerrorClientMode.h" />
+    <ClInclude Include="Hooks\Input\Input.h" />
     <ClInclude Include="Hooks\ClientPrediction\ClientPrediction.h" />
     <ClInclude Include="Hooks\Client\Client.h" />
     <ClInclude Include="Hooks\CL_Main\CL_Main.h" />

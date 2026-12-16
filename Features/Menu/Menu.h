@@ -77,6 +77,7 @@ private:
 	void PageRadar();
 	void PageRadarInfected();
 	void PageSettings();
+	void PageConfigs();
 	void PageCredits();
 
 	//Layout
@@ -91,6 +92,7 @@ private:
 	void Colorpicker(const char* szLabel, Color& clrValue);
 	void Binder(const char* szLabel, int& nKey);
 	bool Button(const char* szLabel);
+	bool TextField(const char* szLabel, std::string& strValue, size_t nMax); //True once Enter is pressed in it
 	void Label(const char* szText, const Color& clr);
 	void ChamsGroup(Vars::ChamsGroup_t& Group); //What all the chams have in common
 
@@ -111,6 +113,11 @@ private:
 
 	void SetOpen(bool bOpen);
 	void Bind(int nKey);
+	void Type(unsigned int nChar);
+
+	//Configs page
+	void CreateConfig();
+	void SetStatus(const char* szStatus, bool bError);
 
 	const std::vector<Section_t>& GetSections() const;
 	std::string GetKeyName(int nKey) const;
@@ -137,9 +144,23 @@ private:
 	unsigned int m_nSwallowed = 0u;      //Buttons whose press went to the menu, so their release should as well
 	const void* m_pActive = nullptr;     //What's being dragged
 	int* m_pBinding = nullptr;           //What's waiting for a key
+	std::string* m_pTyping = nullptr;    //What keys type into
+	std::string* m_pSubmitted = nullptr; //Enter was pressed in it
+	size_t m_nTypingMax = 0u;
+	int m_nWheel = 0;                    //Mouse wheel notches since the last frame, up is positive
 
 	Popup_t m_Popup = { };
 	bool m_bInPopup = false;
+
+	//Configs page
+	std::string m_strNewConfig;
+	std::string m_strConfig;         //The one picked in the list
+	int m_nConfigScroll = 0;
+	bool m_bConfirmDelete = false;
+	std::string m_strStatus;
+	bool m_bStatusError = false;
+	ULONGLONG m_nStatusTime = 0u;
+	ULONGLONG m_nRefreshTime = 0u;
 };
 
 namespace F { inline CFeatures_Menu Menu; }

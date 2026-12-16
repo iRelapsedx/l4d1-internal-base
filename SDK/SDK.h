@@ -2,6 +2,7 @@
 
 #include "DrawManager/DrawManager.h"
 #include "L4D/Interfaces/InputSystem.h"
+#include "L4D/Interfaces/Input.h"
 
 struct WeaponSpawnInfo_t {
 	const wchar_t* m_szName;

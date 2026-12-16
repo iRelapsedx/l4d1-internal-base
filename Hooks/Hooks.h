@@ -6,6 +6,7 @@
 #include "Client/Client.h"
 #include "ClientPrediction/ClientPrediction.h"
 #include "EngineVGui/EngineVGui.h"
+#include "Input/Input.h"
 #include "ModelRender/ModelRender.h"
 #include "ModelRenderSystem/ModelRenderSystem.h"
 #include "SequenceTransitioner/SequenceTransitioner.h"

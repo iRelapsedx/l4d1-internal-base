@@ -18,5 +18,6 @@ void Vars::Reset()
 	Chams = { };
 	Glow = { };
 	View = { };
+	Thirdperson = { };
 	Menu = { };
 }

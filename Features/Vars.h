@@ -268,6 +268,12 @@ namespace Vars
 		int m_nViewmodelFOV = 100;
 	};
 
+	struct Thirdperson_t {
+		bool m_bEnabled = false;
+		int m_nKey = 0;          //Flips it on and off, none means always on
+		int m_nDistance = 150;   //The game's own cam_idealdist
+	};
+
 	struct Menu_t {
 		int m_nKey = VK_INSERT;
 		Color m_clrAccent = { 220, 104, 48, 255 };
@@ -290,6 +296,7 @@ namespace Vars
 	inline Chams_t Chams;
 	inline Glow_t Glow;
 	inline View_t View;
+	inline Thirdperson_t Thirdperson;
 	inline Menu_t Menu;
 
 	void Reset();

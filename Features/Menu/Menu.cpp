@@ -1,9 +1,12 @@
 #include "Menu.h"
 
 #include "MenuIcons.h"
+#include "../Config/Config.h"
 #include "../Glow/Glow.h"
 #include "../Radar/Radar.h"
 #include "../Vars.h"
+
+#include <algorithm>
 
 namespace Layout
 {
@@ -52,6 +55,7 @@ namespace Theme
 	static const Color Text        = { 240, 240, 240, 255 };
 	static const Color TextHot     = { 170, 170, 170, 255 };
 	static const Color TextMuted   = { 106, 106, 106, 255 };
+	static const Color Error       = { 230, 80, 80, 255 };
 }
 
 //hue, saturation and value are all 0 - 1
@@ -139,7 +143,8 @@ const std::vector<CFeatures_Menu::Section_t>& CFeatures_Menu::GetSections() cons
 			{ "Movement", &CFeatures_Menu::PageMovement }
 		} },
 		{ "Settings", MenuIcons::Gear, {
-			{ "Settings", &CFeatures_Menu::PageSettings }
+			{ "General", &CFeatures_Menu::PageSettings },
+			{ "Configs", &CFeatures_Menu::PageConfigs }
 		} },
 		{ "Credits", MenuIcons::Heart, {
 			{ "Credits", &CFeatures_Menu::PageCredits }
@@ -445,8 +450,13 @@ void CFeatures_Menu::PageItems()
 
 void CFeatures_Menu::PageView()
 {
-	BeginGroup("General", 0);
+	BeginGroup("General", 0, Layout::RowH);
 	Checkbox("Remove visual recoil", Vars::View.m_bNoVisualRecoil);
+
+	BeginGroup("Thirdperson", 0);
+	Checkbox("Enabled", Vars::Thirdperson.m_bEnabled);
+	Binder("Toggle key", Vars::Thirdperson.m_nKey);
+	Slider("Distance", Vars::Thirdperson.m_nDistance, 50, 300);
 
 	BeginGroup("Viewmodel FOV", 1);
 	Checkbox("Enabled", Vars::View.m_bViewmodelFOV);
@@ -463,6 +473,188 @@ void CFeatures_Menu::PageSettings()
 
 	if (Button("Reset everything"))
 		Vars::Reset();
+}
+
+void CFeatures_Menu::PageConfigs()
+{
+	using namespace Layout;
+
+	//Also picks up files that were added or removed outside the game
+	const ULONGLONG nNow = GetTickCount64();
+
+	if (nNow >= m_nRefreshTime)
+	{
+		F::Config.Refresh();
+		m_nRefreshTime = nNow + 1000u;
+	}
+
+	const std::vector<std::string>& vecConfigs = F::Config.GetConfigs();
+	const int nCount = static_cast<int>(vecConfigs.size());
+
+	//Forget the pick once its file is gone
+	if (!m_strConfig.empty() && std::find(vecConfigs.begin(), vecConfigs.end(), m_strConfig) == vecConfigs.end())
+	{
+		m_strConfig.clear();
+		m_bConfirmDelete = false;
+	}
+
+	BeginGroup("Configs", 0);
+	{
+		constexpr int nRowH = 26;
+
+		const int nGroupX = m_nCurX - GroupPad;
+		const int nTop = m_nCurY;
+		const int nRows = U::Math.Max(1, (m_nY + TotalH - GroupMargin - 9 - nTop) / nRowH);
+
+		if (vecConfigs.empty())
+			Label("No configs yet", Theme::TextMuted);
+
+		//The wheel scrolls it when there are more than fit
+		if (IsHovered(nGroupX, nTop, GroupW, nRows * nRowH))
+			m_nConfigScroll -= m_nWheel;
+
+		m_nConfigScroll = U::Math.Clamp(m_nConfigScroll, 0, U::Math.Max(0, nCount - nRows));
+
+		for (int n = m_nConfigScroll; n < nCount && n < (m_nConfigScroll + nRows); n++)
+		{
+			const std::string& strName = vecConfigs[n];
+			const int x = m_nCurX - 6;
+			const int w = m_nCurW + 12;
+
+			if (IsClicked(x, m_nCurY, w, nRowH) && strName != m_strConfig)
+			{
+				m_strConfig = strName;
+				m_bConfirmDelete = false;
+			}
+
+			const bool bSelected = (strName == m_strConfig);
+
+			if (bSelected || IsHovered(x, m_nCurY, w, nRowH))
+				RoundedRect(x, m_nCurY, w, nRowH, bSelected ? Theme::ControlHot : Theme::Control);
+
+			Text(EFonts::MENU_ITEM, m_nCurX, m_nCurY + (nRowH / 2), bSelected ? Vars::Menu.m_clrAccent : Theme::Text, TXT_CENTERY, strName.c_str());
+
+			m_nCurY += nRowH;
+		}
+
+		if (nCount > nRows)
+		{
+			const int nTrackX = nGroupX + GroupW - 5;
+			const int nTrackH = nRows * nRowH;
+
+			G::Draw.Rect(nTrackX, nTop, 2, nTrackH, Theme::Input);
+			G::Draw.Rect(nTrackX, nTop + ((nTrackH * m_nConfigScroll) / nCount), 2, (nTrackH * nRows) / nCount, Vars::Menu.m_clrAccent);
+		}
+	}
+
+	BeginGroup("New config", 1, ComboH + ButtonH);
+	{
+		const bool bEnter = TextField("Name", m_strNewConfig, CFeatures_Config::MaxName);
+		const bool bCreate = Button("Create");
+
+		if (bEnter || bCreate)
+			CreateConfig();
+	}
+
+	BeginGroup("Selected config", 1);
+	{
+		const bool bPicked = !m_strConfig.empty();
+
+		Label(bPicked ? m_strConfig.c_str() : "Pick one from the list", bPicked ? Vars::Menu.m_clrAccent : Theme::TextMuted);
+
+		if (Button("Load"))
+		{
+			m_bConfirmDelete = false;
+
+			if (!bPicked)
+				SetStatus("Pick a config first", true);
+			else if (F::Config.Load(m_strConfig))
+				SetStatus("Settings loaded", false);
+			else
+				SetStatus("Couldn't read the file", true);
+		}
+
+		if (Button("Save"))
+		{
+			m_bConfirmDelete = false;
+
+			if (!bPicked)
+				SetStatus("Pick a config first", true);
+			else if (F::Config.Save(m_strConfig))
+				SetStatus("Settings saved", false);
+			else
+				SetStatus("Couldn't write the file", true);
+		}
+
+		//Asks once more, a deleted config is gone for good
+		if (Button(m_bConfirmDelete ? "Click again to delete" : "Delete"))
+		{
+			if (!bPicked)
+			{
+				SetStatus("Pick a config first", true);
+			}
+			else if (!m_bConfirmDelete)
+			{
+				m_bConfirmDelete = true;
+			}
+			else
+			{
+				m_bConfirmDelete = false;
+
+				if (F::Config.Remove(m_strConfig))
+				{
+					SetStatus("Config deleted", false);
+					m_strConfig.clear();
+					m_nRefreshTime = 0u;
+				}
+				else
+				{
+					SetStatus("Couldn't delete the file", true);
+				}
+			}
+		}
+
+		if (Button("Open folder"))
+		{
+			m_bConfirmDelete = false;
+			F::Config.OpenFolder();
+		}
+
+		if (!m_strStatus.empty() && GetTickCount64() < (m_nStatusTime + 4000u))
+			Label(m_strStatus.c_str(), m_bStatusError ? Theme::Error : Theme::TextMuted);
+	}
+}
+
+void CFeatures_Menu::CreateConfig()
+{
+	m_bConfirmDelete = false;
+
+	//Spaces at the ends would be dropped by Windows anyway
+	const size_t nStart = m_strNewConfig.find_first_not_of(' ');
+	const std::string strName = (nStart == std::string::npos) ? std::string() : m_strNewConfig.substr(nStart, m_strNewConfig.find_last_not_of(' ') - nStart + 1u);
+
+	if (strName.empty())
+		SetStatus("Type a name first", true);
+	else if (!CFeatures_Config::IsValidName(strName))
+		SetStatus("That name can't be a file", true);
+	else if (F::Config.Exists(strName))
+		SetStatus("That name is already taken", true);
+	else if (!F::Config.Save(strName))
+		SetStatus("Couldn't write the file", true);
+	else
+	{
+		SetStatus("Config created", false);
+		m_strConfig = strName;
+		m_strNewConfig.clear();
+		m_nRefreshTime = 0u;
+	}
+}
+
+void CFeatures_Menu::SetStatus(const char* szStatus, bool bError)
+{
+	m_strStatus = szStatus;
+	m_bStatusError = bError;
+	m_nStatusTime = GetTickCount64();
 }
 
 void CFeatures_Menu::PageCredits()
@@ -570,6 +762,7 @@ void CFeatures_Menu::Render()
 	Popup();
 
 	m_bMousePressed = false;
+	m_nWheel = 0;
 
 	if (!m_bMouseDown)
 		m_pActive = nullptr;
@@ -878,6 +1071,42 @@ bool CFeatures_Menu::Button(const char* szLabel)
 	return bClicked;
 }
 
+bool CFeatures_Menu::TextField(const char* szLabel, std::string& strValue, size_t nMax)
+{
+	const int y = m_nCurY + 27;
+
+	if (IsClicked(m_nCurX, y, m_nCurW, 32))
+	{
+		m_pTyping = &strValue;
+		m_nTypingMax = nMax;
+	}
+
+	const bool bTyping = (m_pTyping == &strValue);
+
+	Text(EFonts::MENU_ITEM, m_nCurX, m_nCurY + 12, Theme::TextMuted, TXT_CENTERY, szLabel);
+	RoundedRect(m_nCurX, y, m_nCurW, 32, bTyping ? Vars::Menu.m_clrAccent : (IsHovered(m_nCurX, y, m_nCurW, 32) ? Theme::Line : Theme::InputBorder));
+	RoundedRect(m_nCurX + 1, y + 1, m_nCurW - 2, 30, Theme::Input);
+
+	if (bTyping)
+	{
+		//A blinking bar where the next letter goes
+		const std::string strShown = ((GetTickCount64() % 1000u) < 500u) ? (strValue + "|") : strValue;
+		Text(EFonts::MENU_ITEM, m_nCurX + 12, y + 16, Theme::Text, TXT_CENTERY, strShown.c_str());
+	}
+	else
+	{
+		Text(EFonts::MENU_ITEM, m_nCurX + 12, y + 16, strValue.empty() ? Theme::TextMuted : Theme::Text, TXT_CENTERY, strValue.empty() ? "Click to type" : strValue.c_str());
+	}
+
+	m_nCurY += Layout::ComboH;
+
+	if (m_pSubmitted != &strValue)
+		return false;
+
+	m_pSubmitted = nullptr;
+	return true;
+}
+
 void CFeatures_Menu::Label(const char* szText, const Color& clr)
 {
 	Text(EFonts::MENU_ITEM, m_nCurX, m_nCurY + (Layout::LabelH / 2), clr, TXT_CENTERY, szText);
@@ -1092,6 +1321,8 @@ void CFeatures_Menu::SetOpen(bool bOpen)
 	m_bMousePressed = false;
 	m_pActive = nullptr;
 	m_pBinding = nullptr;
+	m_pTyping = nullptr;
+	m_pSubmitted = nullptr;
 	m_Popup = { };
 }
 
@@ -1108,6 +1339,42 @@ void CFeatures_Menu::Bind(int nKey)
 	m_pBinding = nullptr;
 }
 
+void CFeatures_Menu::Type(unsigned int nChar)
+{
+	switch (nChar)
+	{
+		case '\b':
+		{
+			if (!m_pTyping->empty())
+				m_pTyping->pop_back();
+
+			return;
+		}
+
+		case '\r':
+		{
+			m_pSubmitted = m_pTyping;
+			m_pTyping = nullptr;
+			return;
+		}
+
+		case 0x1B: //Escape
+		{
+			m_pTyping = nullptr;
+			return;
+		}
+
+		default:
+			break;
+	}
+
+	//Only what a config name can have, the one thing typed into so far
+	const bool bAllowed = (nChar < 0x80u && (isalnum(static_cast<int>(nChar)) || nChar == ' ' || nChar == '-' || nChar == '_'));
+
+	if (bAllowed && m_pTyping->size() < m_nTypingMax)
+		m_pTyping->push_back(static_cast<char>(nChar));
+}
+
 bool CFeatures_Menu::OnMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
 {
 	int nButton = 0;
@@ -1120,6 +1387,10 @@ bool CFeatures_Menu::OnMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
 		{
 			const int nKey = static_cast<int>(wParam);
 			const bool bRepeat = ((lParam & (1 << 30)) != 0);
+
+			//While typing, keys only arrive as the characters below (the game translates them into WM_CHAR)
+			if (m_pTyping)
+				return true;
 
 			if (m_pBinding)
 			{
@@ -1138,11 +1409,21 @@ bool CFeatures_Menu::OnMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
 			return true;
 		}
 
+		case WM_CHAR:
+		{
+			if (!m_pTyping)
+				return false;
+
+			Type(static_cast<unsigned int>(wParam));
+			return true;
+		}
+
 		case WM_KILLFOCUS:
 		{
 			m_bMouseDown = false;
 			m_nSwallowed = 0u;
 			m_pBinding = nullptr;
+			m_pTyping = nullptr;
 			return false;
 		}
 
@@ -1154,7 +1435,12 @@ bool CFeatures_Menu::OnMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
 		}
 
 		case WM_MOUSEWHEEL:
+		{
+			if (m_bOpen)
+				m_nWheel += GET_WHEEL_DELTA_WPARAM(wParam) / WHEEL_DELTA;
+
 			return m_bOpen;
+		}
 
 		//A fast second click arrives as a double click instead of a press
 		case WM_LBUTTONDOWN:
@@ -1212,6 +1498,9 @@ bool CFeatures_Menu::OnMessage(UINT uMsg, WPARAM wParam, LPARAM lParam)
 	m_nSwallowed |= nBit;
 	m_nMouseX = static_cast<short>(LOWORD(lParam));
 	m_nMouseY = static_cast<short>(HIWORD(lParam));
+
+	//Clicking anywhere stops typing, a click on the field starts it again
+	m_pTyping = nullptr;
 
 	if (m_pBinding)
 	{

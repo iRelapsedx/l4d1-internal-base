@@ -82,6 +82,19 @@ struct Ray_t
 		m_StartOffset.Init();
 		m_Start = vStart;
 	}
+
+	//A box swept from start to end, centered on the line the way the game sets it up
+	void Init(const Vector vStart, const Vector vEnd, const Vector vMins, const Vector vMaxs)
+	{
+		m_Delta = VectorAligned(vEnd - vStart);
+		m_IsSwept = (m_Delta.LenghtSqr() != 0);
+		m_Extents = VectorAligned((vMaxs - vMins) * 0.5f);
+		m_pWorldAxisTransform = 0;
+		m_IsRay = (m_Extents.LenghtSqr() < 1e-6f);
+		m_StartOffset = VectorAligned((vMins + vMaxs) * 0.5f);
+		m_Start = VectorAligned(vStart + m_StartOffset);
+		m_StartOffset = VectorAligned(m_StartOffset * -1.0f);
+	}
 };
 
 class CBaseTrace

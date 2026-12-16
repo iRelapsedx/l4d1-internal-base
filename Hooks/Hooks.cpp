@@ -15,6 +15,7 @@ void CGlobal_Hooks::Init()
 		Client::Init();
 		ClientPrediction::Init();
 		EngineVGui::Init();
+		Input::Init();
 		ModelRender::Init();
 		ModelRenderSystem::Init();
 		SequenceTransitioner::Init();

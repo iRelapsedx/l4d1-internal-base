@@ -34,6 +34,10 @@ void CGlobal_ModuleEntry::Load()
 
 		I::InputSystem = U::Interface.Get<IInputSystem*>("inputsystem.dll", "InputSystemVersion001");
 
+		//The thirdperson command reads it: mov ecx, [input]; mov eax, [ecx]; mov edx, [eax+74h]; call edx. Without it thirdperson just stays off.
+		if (const DWORD dwInput = U::Pattern.Find("client.dll", "8B 0D ? ? ? ? 8B 01 8B 50 74 FF D2 6A FF E8"))
+			I::Input = **reinterpret_cast<IInput***>(dwInput + 0x2);
+
 		I::GlobalVars = reinterpret_cast<CGlobalVarsBase*>(reinterpret_cast<DWORD>(GetModuleHandleA("client.dll")) + (0x5A5A04 - 0xC));
 		XASSERT(I::GlobalVars == nullptr);
 	}
