@@ -1852,16 +1852,11 @@ void CFeatures_Menu::RenderWindows()
 	const int nDesign = GetDesign();
 	const Vars::Theme_t& T = Vars::Theme;
 
+	//Once switched on they stay up, with the menu open or closed and in a map or out of one
 	const bool bKeybinds = (nDesign == Vars::DESIGN_MONOLITH && T.m_bMonolithKeybinds) || (nDesign == Vars::DESIGN_EV0M && T.m_bEv0mKeybinds);
 	const bool bSpectators = (nDesign == Vars::DESIGN_EV0M && T.m_bEv0mSpectators);
 
 	if (!bKeybinds && !bSpectators)
-		return;
-
-	//In a map, and while the menu is open so they can be moved anywhere
-	const bool bInGame = (I::EngineClient && I::EngineClient->IsInGame() && !(I::EngineVGui && I::EngineVGui->IsGameUIVisible()));
-
-	if (!bInGame && !m_bOpen)
 		return;
 
 	if (bKeybinds)
