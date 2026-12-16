@@ -13,6 +13,9 @@ public:
 	//Background dim. Drawn before everything else, so only the game gets darker.
 	void RenderDim();
 
+	//The design's own extra windows, like keybinds and spectators. Drawn under the menu, and while it's closed too.
+	void RenderWindows();
+
 	//Called from WndProc, returns true if the game should not see the message
 	bool OnMessage(UINT uMsg, WPARAM wParam, LPARAM lParam);
 
@@ -44,6 +47,25 @@ private:
 		NONE,
 		COMBO,
 		COLOR
+	};
+
+	//Something in a design's navigation that can be clicked. m_nPage is -1 for a whole section.
+	struct Tab_t {
+		int x, y, w, h;
+		int m_nSection;
+		int m_nPage;
+	};
+
+	struct Row_t {
+		std::string m_strLeft, m_strRight;
+		bool m_bActive;
+	};
+
+	//An extra window drawn this frame, so the menu can let it be dragged
+	struct Window_t {
+		int* m_pX;
+		int* m_pY;
+		int x, y, w, h;
 	};
 
 	struct Popup_t {
@@ -87,9 +109,19 @@ private:
 	void PageThemes();
 	void PageCredits();
 
+	//Designs. Each draws its own window and navigation, then the page inside it.
+	int GetDesign() const;
+	void DesignNitrogen();
+	void DesignMonolith();
+	void DesignEv0m();
+	void ListWindow(const char* szTitle, const char* const* pIcon, const std::vector<Row_t>& vecRows, int& nX, int& nY);
+
 	//Layout
 	void Sidebar();
 	void Content();
+	void SelectSection(int nSection);
+	void DragArea(int x, int y, int w, int h); //Grabbing the window there moves it
+	void BeginPage(int x, int y, int w, int nBottom, int nHeaderH, int nColumnGap, int nRowGap); //Two columns of groups between x and x + w
 	void BeginGroup(const char* szTitle, int nColumn, int nContentH = 0); //0 = fill the rest of the column
 
 	//Widgets
@@ -110,6 +142,7 @@ private:
 
 	//Drawing helpers
 	void RoundedRect(int x, int y, int w, int h, const Color& clr, bool bRoundTop = true, bool bRoundBottom = true);
+	void RoundedRectR(int x, int y, int w, int h, const Color& clr, int nRadius, bool bRoundTop = true, bool bRoundBottom = true);
 	void Icon(const char* const* pIcon, int x, int y, const Color& clr);
 	void Text(const EFonts& font, int x, int y, const Color& clr, short nAlign, const char* szText);
 
@@ -139,11 +172,22 @@ private:
 	bool m_bOpen = false;
 	bool m_bPlaced = false;
 	int m_nX = 0, m_nY = 0;
+	int m_nW = 0, m_nH = 0; //The design's window size
 
 	//Navigation
 	int m_nSection = 1;
 	int m_nPage = 0;
 	int m_nExpanded = 1;
+
+	std::vector<Tab_t> m_vecTabs;       //The design's navigation this frame
+	std::vector<Window_t> m_vecWindows; //The extra windows this frame
+
+	//Where the groups go, set by the design
+	int m_nColumnX[2] = { };
+	int m_nGroupW = 0;
+	int m_nGroupHeaderH = 0;
+	int m_nGroupGap = 0;
+	int m_nContentBottom = 0;
 
 	//Where the next widget goes
 	int m_nCurX = 0, m_nCurY = 0, m_nCurW = 0;

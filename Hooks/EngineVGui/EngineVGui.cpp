@@ -24,6 +24,7 @@ void __fastcall EngineVGui::Paint::Detour(void* ecx, void* edx, int mode)
 			F::Menu.RenderDim();
 			F::ESP.Render();
 			F::Radar.Render();
+			F::Menu.RenderWindows();
 
 			G::Draw.String(EFonts::DEBUG, 5, 5, { 204, 204, 204, 255 }, TXT_DEFAULT, L"[Nitrogen] - iRelapsedx (github.com)");
 			F::Info.Render();

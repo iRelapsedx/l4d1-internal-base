@@ -85,7 +85,9 @@ namespace Vars
 	};
 
 	enum EDesign {
-		DESIGN_NITROGEN = 0
+		DESIGN_NITROGEN = 0,
+		DESIGN_MONOLITH,
+		DESIGN_EV0M
 	};
 
 	enum EPreset {
@@ -301,6 +303,13 @@ namespace Vars
 		int m_nRounding = 2;   //Corner radius in pixels
 		bool m_bDim = false;   //Darkens the game while the menu is open
 		int m_nDim = 40;       //Percent
+
+		//The other designs' own extra windows. Where they sit is shared, so they stay put when the design changes.
+		bool m_bMonolithKeybinds = false;
+		bool m_bEv0mKeybinds = false;
+		bool m_bEv0mSpectators = false;
+		int m_nKeybindsX = 10, m_nKeybindsY = 300;
+		int m_nSpectatorsX = 200, m_nSpectatorsY = 300;
 	};
 
 	struct Menu_t {

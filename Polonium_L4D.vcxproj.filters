@@ -12,6 +12,7 @@
     <ClCompile Include="Features\Triggerbot\Triggerbot.cpp" />
     <ClCompile Include="Features\AutoShove\AutoShove.cpp" />
     <ClCompile Include="Features\Thirdperson\Thirdperson.cpp" />
+    <ClCompile Include="Features\Indicators\Indicators.cpp" />
     <ClCompile Include="Features\Config\Config.cpp" />
     <ClCompile Include="SDK\Avatars\Avatars.cpp" />
     <ClCompile Include="Features\Vars.cpp" />
@@ -71,6 +72,7 @@
     <ClInclude Include="Features\Triggerbot\Triggerbot.h" />
     <ClInclude Include="Features\AutoShove\AutoShove.h" />
     <ClInclude Include="Features\Thirdperson\Thirdperson.h" />
+    <ClInclude Include="Features\Indicators\Indicators.h" />
     <ClInclude Include="Features\Config\Config.h" />
     <ClInclude Include="SDK\L4D\Interfaces\InputSystem.h" />
     <ClInclude Include="SDK\L4D\Interfaces\Input.h" />

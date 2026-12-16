@@ -209,7 +209,7 @@ static const std::vector<Entry_t>& GetEntries()
 		ENTRY_KEY(Thirdperson.m_nKey),
 		ENTRY_INT(Thirdperson.m_nDistance, 50, 300),
 
-		ENTRY_INT(Theme.m_nDesign, Vars::DESIGN_NITROGEN, Vars::DESIGN_NITROGEN),
+		ENTRY_INT(Theme.m_nDesign, Vars::DESIGN_NITROGEN, Vars::DESIGN_EV0M),
 		ENTRY_INT(Theme.m_nPreset, Vars::PRESET_ORANGE, Vars::PRESET_CUSTOM),
 		ENTRY(Theme.m_clrBackground),
 		ENTRY(Theme.m_clrText),
@@ -222,6 +222,13 @@ static const std::vector<Entry_t>& GetEntries()
 		ENTRY_INT(Theme.m_nRounding, 0, 8),
 		ENTRY(Theme.m_bDim),
 		ENTRY_INT(Theme.m_nDim, 10, 90),
+		ENTRY(Theme.m_bMonolithKeybinds),
+		ENTRY(Theme.m_bEv0mKeybinds),
+		ENTRY(Theme.m_bEv0mSpectators),
+		ENTRY_INT(Theme.m_nKeybindsX, 0, 16384), //The windows keep themselves on the screen
+		ENTRY_INT(Theme.m_nKeybindsY, 0, 16384),
+		ENTRY_INT(Theme.m_nSpectatorsX, 0, 16384),
+		ENTRY_INT(Theme.m_nSpectatorsY, 0, 16384),
 
 		ENTRY_MENU_KEY(Menu.m_nKey),
 		ENTRY(Menu.m_clrAccent),

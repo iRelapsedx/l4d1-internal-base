@@ -3,6 +3,7 @@
 #include "MenuIcons.h"
 #include "../Config/Config.h"
 #include "../Glow/Glow.h"
+#include "../Indicators/Indicators.h"
 #include "../Radar/Radar.h"
 #include "../Vars.h"
 
@@ -74,6 +75,38 @@ static const Preset_t g_Presets[] = {
 	{ { 222, 62, 62, 255 }, { 22, 14, 14, 255 }, { 248, 237, 237, 255 } }    //Red
 };
 
+//The other designs keep their own colors. The Nitrogen settings only change the Nitrogen design.
+struct Palette_t {
+	Color m_clrAccent, m_clrPanel, m_clrBackground, m_clrGroup, m_clrGroupHeader, m_clrLine, m_clrSeparator;
+	Color m_clrControl, m_clrControlHot, m_clrInput, m_clrInputBorder, m_clrText, m_clrTextHot, m_clrTextMuted;
+	int m_nRounding;
+};
+
+//Flat greys, thin slate blue lines, square corners
+static const Palette_t g_Monolith = {
+	{ 89, 113, 162, 255 }, { 33, 33, 33, 255 }, { 25, 25, 25, 255 }, { 29, 29, 29, 255 }, { 33, 33, 33, 255 }, { 52, 52, 52, 255 }, { 38, 38, 38, 255 },
+	{ 37, 37, 37, 255 }, { 45, 45, 45, 255 }, { 21, 21, 21, 255 }, { 46, 46, 46, 255 }, { 215, 215, 215, 255 }, { 165, 165, 165, 255 }, { 112, 112, 112, 255 },
+	0
+};
+
+//Near black with a bright blue
+static const Palette_t g_Ev0m = {
+	{ 24, 141, 252, 255 }, { 34, 36, 35, 255 }, { 16, 16, 16, 255 }, { 18, 18, 18, 255 }, { 27, 28, 30, 255 }, { 44, 44, 46, 255 }, { 30, 30, 30, 255 },
+	{ 24, 24, 26, 255 }, { 32, 32, 34, 255 }, { 22, 22, 22, 255 }, { 36, 36, 38, 255 }, { 228, 228, 228, 255 }, { 145, 145, 145, 255 }, { 96, 96, 96, 255 },
+	3
+};
+
+//Null for the Nitrogen design, whose colors come from its settings
+static const Palette_t* GetPalette(const int nDesign)
+{
+	switch (nDesign)
+	{
+		case Vars::DESIGN_MONOLITH: return &g_Monolith;
+		case Vars::DESIGN_EV0M: return &g_Ev0m;
+		default: return nullptr;
+	}
+}
+
 //hue, saturation and value are all 0 - 1
 static Color HSVToColor(const float h, const float s, const float v)
 {
@@ -110,6 +143,44 @@ static Color Shade(const Color& clrBase, const int nAmount, const int nAlpha)
 static Color Mix(const Color& a, const Color& b, const int nNum, const int nDen)
 {
 	return { a.r() + (((b.r() - a.r()) * nNum) / nDen), a.g() + (((b.g() - a.g()) * nNum) / nDen), a.b() + (((b.b() - a.b()) * nNum) / nDen), a.a() };
+}
+
+//Where each item of a row starts: even gaps between nMinGap and nMaxGap, the row left aligned at x or centered in w
+static std::vector<int> SpreadRow(const std::vector<int>& vecWidths, const int x, const int w, const int nMinGap, const int nMaxGap, const bool bCenter)
+{
+	const int nCount = static_cast<int>(vecWidths.size());
+	int nTotal = 0;
+
+	for (const int nWidth : vecWidths)
+		nTotal += nWidth;
+
+	const int nGap = (nCount > 1) ? U::Math.Clamp((w - nTotal) / (nCount - 1), nMinGap, nMaxGap) : 0;
+	int nX = bCenter ? (x + ((w - (nTotal + (nGap * (nCount - 1)))) / 2)) : x;
+
+	std::vector<int> vecX;
+
+	for (const int nWidth : vecWidths)
+	{
+		vecX.push_back(nX);
+		nX += nWidth + nGap;
+	}
+
+	return vecX;
+}
+
+static std::string ToUpper(std::string str)
+{
+	for (char& c : str)
+		c = static_cast<char>(::toupper(static_cast<unsigned char>(c)));
+
+	return str;
+}
+
+static int TextWidth(const EFonts& font, const char* szText)
+{
+	int w = 0, h = 0;
+	G::Draw.GetTextSize(font, szText, w, h);
+	return w;
 }
 
 static void ColorToHSV(const Color& clr, float& h, float& s, float& v)
@@ -538,13 +609,13 @@ void CFeatures_Menu::PageConfigs()
 
 		const int nGroupX = m_nCurX - GroupPad;
 		const int nTop = m_nCurY;
-		const int nRows = U::Math.Max(1, (m_nY + TotalH - GroupMargin - 9 - nTop) / nRowH);
+		const int nRows = U::Math.Max(1, (m_nContentBottom - 9 - nTop) / nRowH);
 
 		if (vecConfigs.empty())
 			Label("No configs yet", Theme::TextMuted);
 
 		//The wheel scrolls it when there are more than fit
-		if (IsHovered(nGroupX, nTop, GroupW, nRows * nRowH))
+		if (IsHovered(nGroupX, nTop, m_nGroupW, nRows * nRowH))
 			m_nConfigScroll -= m_nWheel;
 
 		m_nConfigScroll = U::Math.Clamp(m_nConfigScroll, 0, U::Math.Max(0, nCount - nRows));
@@ -573,7 +644,7 @@ void CFeatures_Menu::PageConfigs()
 
 		if (nCount > nRows)
 		{
-			const int nTrackX = nGroupX + GroupW - 5;
+			const int nTrackX = nGroupX + m_nGroupW - 5;
 			const int nTrackH = nRows * nRowH;
 
 			G::Draw.Rect(nTrackX, nTop, 2, nTrackH, Theme::Input);
@@ -695,13 +766,35 @@ void CFeatures_Menu::PageThemes()
 {
 	using namespace Layout;
 
-	static const char* const szDesigns[] = { "Nitrogen" };
+	static const char* const szDesigns[] = { "Nitrogen", "Monolith", "ev0m" };
 	static const char* const szPresets[] = { "Nitrogen orange", "Blue", "Purple", "Red", "Custom" };
 
 	BeginGroup("Design", 0, ComboH);
-	Combobox("Menu design", Vars::Theme.m_nDesign, szDesigns, 1);
+	Combobox("Menu design", Vars::Theme.m_nDesign, szDesigns, 3);
 
-	//Everything from here on is the Nitrogen design's own. Changing a color by hand makes it Custom.
+	//Each design's own settings
+	switch (GetDesign())
+	{
+		case Vars::DESIGN_MONOLITH:
+		{
+			BeginGroup("Monolith", 0, RowH + LabelH);
+			Checkbox("Keybinds window", Vars::Theme.m_bMonolithKeybinds);
+			Label("Colors belong to the Nitrogen design", Theme::TextMuted);
+			return;
+		}
+		case Vars::DESIGN_EV0M:
+		{
+			BeginGroup("ev0m", 0, (RowH * 2) + LabelH);
+			Checkbox("Keybindings window", Vars::Theme.m_bEv0mKeybinds);
+			Checkbox("Spectating window", Vars::Theme.m_bEv0mSpectators);
+			Label("Colors belong to the Nitrogen design", Theme::TextMuted);
+			return;
+		}
+		default:
+			break;
+	}
+
+	//Changing a color by hand makes it Custom
 	BeginGroup("Colors", 0);
 	Combobox("Preset", Vars::Theme.m_nPreset, szPresets, 5);
 	Colorpicker("Accent", Vars::Menu.m_clrAccent);
@@ -782,10 +875,19 @@ void CFeatures_Menu::Render()
 
 	UpdateTheme();
 
+	const int nDesign = GetDesign();
+
+	switch (nDesign)
+	{
+		case Vars::DESIGN_MONOLITH: m_nW = 670; m_nH = 590; break;
+		case Vars::DESIGN_EV0M: m_nW = 860; m_nH = 580; break; //Wide enough for all nine tabs along the bottom
+		default: m_nW = Layout::TotalW; m_nH = Layout::TotalH; break;
+	}
+
 	if (!m_bPlaced)
 	{
-		m_nX = (G::Draw.m_nScreenW - Layout::TotalW) / 2;
-		m_nY = (G::Draw.m_nScreenH - Layout::TotalH) / 2;
+		m_nX = (G::Draw.m_nScreenW - m_nW) / 2;
+		m_nY = (G::Draw.m_nScreenH - m_nH) / 2;
 		m_bPlaced = true;
 	}
 
@@ -798,29 +900,49 @@ void CFeatures_Menu::Render()
 	{
 		F::Radar.MoveTo(m_nMouseX - m_nDragX, m_nMouseY - m_nDragY);
 	}
-
-	m_nX = U::Math.Max(0, U::Math.Min(m_nX, G::Draw.m_nScreenW - Layout::TotalW));
-	m_nY = U::Math.Max(0, U::Math.Min(m_nY, G::Draw.m_nScreenH - Layout::TotalH));
-
-	Sidebar();
-	Content();
-
-	//Both headers act as a title bar
-	if (IsClicked(m_nX, m_nY, Layout::TotalW, Layout::HeaderH))
+	else
 	{
-		m_pActive = this;
-		m_nDragX = m_nMouseX - m_nX;
-		m_nDragY = m_nMouseY - m_nY;
+		for (const Window_t& Window : m_vecWindows)
+		{
+			if (m_pActive != Window.m_pX)
+				continue;
+
+			*Window.m_pX = m_nMouseX - m_nDragX;
+			*Window.m_pY = m_nMouseY - m_nDragY;
+		}
 	}
 
-	//The radar can be grabbed anywhere the menu doesn't cover it
-	const bool bOnRadar = F::Radar.IsInside(m_nMouseX, m_nMouseY) && !IsInside(m_nX, m_nY, Layout::TotalW, Layout::TotalH);
+	m_nX = U::Math.Max(0, U::Math.Min(m_nX, G::Draw.m_nScreenW - m_nW));
+	m_nY = U::Math.Max(0, U::Math.Min(m_nY, G::Draw.m_nScreenH - m_nH));
+
+	m_vecTabs.clear();
+
+	switch (nDesign)
+	{
+		case Vars::DESIGN_MONOLITH: DesignMonolith(); break;
+		case Vars::DESIGN_EV0M: DesignEv0m(); break;
+		default: DesignNitrogen(); break;
+	}
+
+	//The radar and the extra windows can be grabbed anywhere the menu doesn't cover them
+	const bool bOverMenu = IsInside(m_nX, m_nY, m_nW, m_nH);
+	const bool bOnRadar = F::Radar.IsInside(m_nMouseX, m_nMouseY) && !bOverMenu;
 
 	if (bOnRadar && IsClicked(m_nMouseX, m_nMouseY, 1, 1))
 	{
 		m_pActive = &F::Radar;
 		m_nDragX = m_nMouseX - Vars::Radar.m_nX;
 		m_nDragY = m_nMouseY - Vars::Radar.m_nY;
+	}
+
+	for (const Window_t& Window : m_vecWindows)
+	{
+		if (bOverMenu || !IsClicked(Window.x, Window.y, Window.w, Window.h))
+			continue;
+
+		m_pActive = Window.m_pX;
+		m_nDragX = m_nMouseX - *Window.m_pX;
+		m_nDragY = m_nMouseY - *Window.m_pY;
 	}
 
 	F::Radar.SetHighlighted(m_pActive == &F::Radar || (bOnRadar && IsHovered(m_nMouseX, m_nMouseY, 1, 1)));
@@ -832,6 +954,243 @@ void CFeatures_Menu::Render()
 
 	if (!m_bMouseDown)
 		m_pActive = nullptr;
+}
+
+int CFeatures_Menu::GetDesign() const
+{
+	return U::Math.Clamp(Vars::Theme.m_nDesign, static_cast<int>(Vars::DESIGN_NITROGEN), static_cast<int>(Vars::DESIGN_EV0M));
+}
+
+void CFeatures_Menu::DesignNitrogen()
+{
+	Sidebar();
+	Content();
+
+	//Both headers act as a title bar
+	DragArea(m_nX, m_nY, Layout::TotalW, Layout::HeaderH);
+}
+
+//A plain row of text tabs on top, the pages in a second row under it, flat grey groups
+void CFeatures_Menu::DesignMonolith()
+{
+	constexpr int TabRowH = 30;
+	constexpr int PageRowH = 28;
+	constexpr int FooterH = 24;
+	constexpr int Margin = 8;
+
+	const int x = m_nX, y = m_nY, w = m_nW, h = m_nH;
+	const std::vector<Section_t>& vecSections = GetSections();
+
+	G::Draw.Rect(x, y, w, h, Theme::Background);
+	G::Draw.Rect(x, y, w, TabRowH, Theme::Panel);
+	G::Draw.Rect(x, y + TabRowH, w, 1, Theme::Accent);
+
+	//Sections. Measured in bold so nothing moves when another one is picked.
+	{
+		std::vector<int> vecWidths;
+
+		for (const Section_t& Section : vecSections)
+			vecWidths.push_back(TextWidth(EFonts::MENU_BOLD, Section.m_szName));
+
+		const std::vector<int> vecX = SpreadRow(vecWidths, x + 12, w - 24, 10, 20, false);
+
+		for (int n = 0; n < static_cast<int>(vecSections.size()); n++)
+			m_vecTabs.push_back({ vecX[n] - 5, y, vecWidths[n] + 10, TabRowH, n, -1 });
+	}
+
+	//Pages of the picked section
+	const auto AddPages = [&]()
+	{
+		const Section_t& Section = vecSections[m_nSection];
+		std::vector<int> vecWidths;
+
+		for (const Page_t& Page : Section.m_vecPages)
+			vecWidths.push_back(TextWidth(EFonts::MENU_ITEM, Page.m_szName));
+
+		const std::vector<int> vecX = SpreadRow(vecWidths, x + 12, w - 24, 18, 18, false);
+
+		for (int n = 0; n < static_cast<int>(Section.m_vecPages.size()); n++)
+			m_vecTabs.push_back({ vecX[n] - 6, y + TabRowH + 1, vecWidths[n] + 12, PageRowH, m_nSection, n });
+	};
+
+	const size_t nSectionTabs = m_vecTabs.size();
+	AddPages();
+
+	for (size_t n = 0; n < m_vecTabs.size(); n++)
+	{
+		const Tab_t& Tab = m_vecTabs[n];
+
+		if (!IsClicked(Tab.x, Tab.y, Tab.w, Tab.h))
+			continue;
+
+		if (Tab.m_nPage < 0)
+		{
+			SelectSection(Tab.m_nSection);
+
+			//The page row belongs to the new section now
+			m_vecTabs.resize(nSectionTabs);
+			AddPages();
+		}
+		else
+		{
+			m_nPage = Tab.m_nPage;
+		}
+
+		break;
+	}
+
+	for (const Tab_t& Tab : m_vecTabs)
+	{
+		const bool bSelected = (Tab.m_nPage < 0) ? (Tab.m_nSection == m_nSection) : (Tab.m_nPage == m_nPage);
+		const Color clr = bSelected ? Theme::Text : (IsHovered(Tab.x, Tab.y, Tab.w, Tab.h) ? Theme::TextHot : Theme::TextMuted);
+
+		if (Tab.m_nPage < 0)
+		{
+			Text(bSelected ? EFonts::MENU_BOLD : EFonts::MENU_ITEM, Tab.x + 5, Tab.y + (TabRowH / 2), clr, TXT_CENTERY, vecSections[Tab.m_nSection].m_szName);
+		}
+		else
+		{
+			Text(EFonts::MENU_ITEM, Tab.x + 6, Tab.y + (PageRowH / 2), clr, TXT_CENTERY, vecSections[Tab.m_nSection].m_vecPages[Tab.m_nPage].m_szName);
+
+			if (bSelected)
+				G::Draw.Rect(Tab.x + 6, Tab.y + PageRowH - 4, Tab.w - 12, 1, Theme::Accent);
+		}
+	}
+
+	const int nRowBottom = y + TabRowH + 1 + PageRowH;
+	G::Draw.Rect(x + Margin, nRowBottom, w - (Margin * 2), 1, Theme::Separator);
+
+	//Footer with the title
+	const int nFooterY = y + h - FooterH;
+	const std::string strKey = GetKeyName(Vars::Menu.m_nKey);
+
+	G::Draw.Rect(x, nFooterY - 1, w, 1, Theme::Accent);
+	G::Draw.Rect(x, nFooterY, w, FooterH, Theme::Panel);
+	Text(EFonts::MENU_BOLD, x + 12, nFooterY + (FooterH / 2), Theme::Accent, TXT_CENTERY, "NITROGEN");
+	Text(EFonts::MENU_ITEM, x + w - 12, nFooterY + (FooterH / 2), Theme::TextMuted, TXT_LEFT | TXT_CENTERY, strKey.c_str());
+	Text(EFonts::MENU_ITEM, x + w - 22 - TextWidth(EFonts::MENU_ITEM, strKey.c_str()), nFooterY + (FooterH / 2), Theme::TextHot, TXT_LEFT | TXT_CENTERY, "Show / hide");
+
+	BeginPage(x + Margin, nRowBottom + 1 + Margin, w - (Margin * 2), nFooterY - 1 - Margin, 24, Margin, 6);
+
+	//The tab row and the footer act as a title bar, past the tabs
+	DragArea(x, y, w, TabRowH);
+	DragArea(x, nFooterY, w, FooterH);
+}
+
+//A header band, the pages listed on the left, the sections as icon tabs along the bottom
+void CFeatures_Menu::DesignEv0m()
+{
+	constexpr int HeaderH = 40;
+	constexpr int ListW = 130;
+	constexpr int BarH = 40;
+	constexpr int PageH = 40;
+	constexpr int Margin = 12;
+	static const Color clrList = { 18, 18, 18, 255 };
+	static const Color clrBar = { 21, 21, 23, 255 };
+
+	const int x = m_nX, y = m_nY, w = m_nW, h = m_nH;
+	const int nBarY = y + h - BarH;
+	const std::vector<Section_t>& vecSections = GetSections();
+
+	RoundedRect(x, y, w, h, Theme::Background);
+	RoundedRect(x, y, w, HeaderH - 2, Theme::Panel, true, false);
+	G::Draw.Rect(x, y + HeaderH - 2, w, 2, Theme::Accent);
+	Text(EFonts::MENU_LOGO, x + 18, y + ((HeaderH - 2) / 2), Theme::Accent, TXT_CENTERY, "NITROGEN");
+
+	G::Draw.Rect(x, y + HeaderH, ListW, nBarY - (y + HeaderH), clrList);
+	G::Draw.Rect(x + ListW, y + HeaderH, 1, nBarY - (y + HeaderH), Theme::Separator);
+
+	G::Draw.Rect(x, nBarY, w, 2, Theme::Accent);
+	RoundedRect(x, nBarY + 2, w, BarH - 2, clrBar, false, true);
+
+	//Sections along the bottom: icon and capitals
+	std::vector<std::string> vecLabels;
+	{
+		std::vector<int> vecWidths;
+
+		for (const Section_t& Section : vecSections)
+		{
+			vecLabels.push_back(ToUpper(Section.m_szName));
+			vecWidths.push_back(16 + 7 + TextWidth(EFonts::MENU_SMALL, vecLabels.back().c_str()));
+		}
+
+		const std::vector<int> vecX = SpreadRow(vecWidths, x + 20, w - 40, 14, 44, true);
+
+		for (int n = 0; n < static_cast<int>(vecSections.size()); n++)
+			m_vecTabs.push_back({ vecX[n] - 6, nBarY + 2, vecWidths[n] + 12, BarH - 2, n, -1 });
+	}
+
+	for (const Tab_t& Tab : m_vecTabs)
+	{
+		if (IsClicked(Tab.x, Tab.y, Tab.w, Tab.h))
+			SelectSection(Tab.m_nSection);
+	}
+
+	for (const Tab_t& Tab : m_vecTabs)
+	{
+		const bool bSelected = (Tab.m_nSection == m_nSection);
+		const Color clr = bSelected ? Theme::Accent : (IsHovered(Tab.x, Tab.y, Tab.w, Tab.h) ? Theme::TextHot : Theme::TextMuted);
+		const int nMidY = Tab.y + (Tab.h / 2);
+
+		Icon(vecSections[Tab.m_nSection].m_pIcon, Tab.x + 6, nMidY - 8, clr);
+		Text(EFonts::MENU_SMALL, Tab.x + 6 + 23, nMidY, clr, TXT_CENTERY, vecLabels[Tab.m_nSection].c_str());
+	}
+
+	//Pages of the picked section down the left
+	const Section_t& Section = vecSections[m_nSection];
+	const int nPages = static_cast<int>(Section.m_vecPages.size());
+
+	for (int n = 0; n < nPages; n++)
+	{
+		const int nPageY = y + HeaderH + 6 + (n * PageH);
+
+		m_vecTabs.push_back({ x, nPageY, ListW, PageH, m_nSection, n });
+
+		if (IsClicked(x, nPageY, ListW, PageH))
+			m_nPage = n;
+	}
+
+	for (int n = 0; n < nPages; n++)
+	{
+		const int nPageY = y + HeaderH + 6 + (n * PageH);
+		const bool bSelected = (n == m_nPage);
+		const Color clr = bSelected ? Theme::Accent : (IsHovered(x, nPageY, ListW, PageH) ? Theme::TextHot : Theme::TextMuted);
+
+		Icon(Section.m_pIcon, x + 14, nPageY + (PageH / 2) - 8, clr);
+		Text(EFonts::MENU_BOLD, x + 40, nPageY + (PageH / 2), clr, TXT_CENTERY, Section.m_vecPages[n].m_szName);
+
+		if (bSelected)
+			G::Draw.Rect(x + ListW - 2, nPageY + 8, 2, PageH - 16, Theme::Accent);
+
+		if (n + 1 < nPages)
+			G::Draw.Rect(x + 40, nPageY + PageH, ListW - 48, 1, Theme::Separator);
+	}
+
+	BeginPage(x + ListW + 1 + Margin, y + HeaderH + Margin, w - ListW - 1 - (Margin * 2), nBarY - Margin, 32, Margin, 10);
+
+	DragArea(x, y, w, HeaderH - 2);
+}
+
+void CFeatures_Menu::SelectSection(int nSection)
+{
+	if (nSection != m_nSection)
+	{
+		m_nSection = nSection;
+		m_nPage = 0;
+	}
+
+	//So the Nitrogen sidebar has it open after a design change
+	m_nExpanded = nSection;
+}
+
+void CFeatures_Menu::DragArea(int x, int y, int w, int h)
+{
+	if (!IsClicked(x, y, w, h))
+		return;
+
+	m_pActive = this;
+	m_nDragX = m_nMouseX - m_nX;
+	m_nDragY = m_nMouseY - m_nY;
 }
 
 void CFeatures_Menu::Sidebar()
@@ -942,8 +1301,20 @@ void CFeatures_Menu::Content()
 		Text(EFonts::MENU_NAV, x + 40, m_nY + 20, clrAccent, TXT_CENTERY, Page.m_szName);
 	}
 
-	m_nColumnY[0] = m_nColumnY[1] = m_nY + HeaderH + GroupMargin;
+	BeginPage(x + GroupMargin, m_nY + HeaderH + GroupMargin, ContentW - (GroupMargin * 2), m_nY + TotalH - GroupMargin, GroupHeaderH, 11, 10);
+}
 
+void CFeatures_Menu::BeginPage(int x, int y, int w, int nBottom, int nHeaderH, int nColumnGap, int nRowGap)
+{
+	m_nGroupW = (w - nColumnGap) / 2;
+	m_nColumnX[0] = x;
+	m_nColumnX[1] = x + w - m_nGroupW;
+	m_nColumnY[0] = m_nColumnY[1] = y;
+	m_nContentBottom = nBottom;
+	m_nGroupHeaderH = nHeaderH;
+	m_nGroupGap = nRowGap;
+
+	const Page_t& Page = GetSections()[m_nSection].m_vecPages[m_nPage];
 	(this->*Page.m_pfDraw)();
 }
 
@@ -951,20 +1322,48 @@ void CFeatures_Menu::BeginGroup(const char* szTitle, int nColumn, int nContentH)
 {
 	using namespace Layout;
 
-	const int x = m_nX + SidebarW + Gap + GroupMargin + (nColumn * (ContentW - (GroupMargin * 2) - GroupW));
+	const int x = m_nColumnX[nColumn];
 	const int y = m_nColumnY[nColumn];
-	const int h = nContentH ? (GroupHeaderH + nContentH + 18) : (m_nY + TotalH - GroupMargin - y);
+	const int w = m_nGroupW;
+	const int nHeaderH = m_nGroupHeaderH;
 
-	RoundedRect(x, y, GroupW, h, Theme::Group);
-	RoundedRect(x, y, GroupW, GroupHeaderH - 1, Theme::GroupHeader, true, false); //Square where it meets the line under it
-	G::Draw.Rect(x, y + GroupHeaderH - 1, GroupW, 1, Theme::Line);
-	Text(EFonts::MENU_BOLD, x + GroupPad, y + (GroupHeaderH / 2), Theme::Text, TXT_CENTERY, szTitle);
+	//One that fills the rest never gets squashed to nothing, so a page that doesn't fit shows up in the tests
+	const int h = nContentH ? (nHeaderH + nContentH + 18) : U::Math.Max(m_nContentBottom - y, nHeaderH + 40);
 
-	m_nColumnY[nColumn] += h + 10;
+	switch (GetDesign())
+	{
+		case Vars::DESIGN_MONOLITH:
+		{
+			G::Draw.Rect(x, y, w, h, Theme::Group);
+			G::Draw.Rect(x, y, w, nHeaderH - 1, Theme::GroupHeader);
+			G::Draw.Rect(x, y + nHeaderH - 1, w, 1, Theme::Accent);
+			Text(EFonts::MENU_BOLD, x + 8, y + ((nHeaderH - 1) / 2), Theme::Text, TXT_CENTERY, szTitle);
+			break;
+		}
+		case Vars::DESIGN_EV0M:
+		{
+			RoundedRect(x, y, w, h, Theme::Separator);
+			RoundedRect(x + 1, y + 1, w - 2, h - 2, Theme::Group);
+			RoundedRect(x + 1, y + 1, w - 2, nHeaderH - 2, Theme::GroupHeader, true, false);
+			G::Draw.Rect(x + 1, y + nHeaderH - 1, w - 2, 1, Theme::Separator);
+			Text(EFonts::MENU_ITEM, x + 12, y + (nHeaderH / 2), Theme::TextHot, TXT_CENTERY, ToUpper(szTitle).c_str());
+			break;
+		}
+		default:
+		{
+			RoundedRect(x, y, w, h, Theme::Group);
+			RoundedRect(x, y, w, nHeaderH - 1, Theme::GroupHeader, true, false); //Square where it meets the line under it
+			G::Draw.Rect(x, y + nHeaderH - 1, w, 1, Theme::Line);
+			Text(EFonts::MENU_BOLD, x + GroupPad, y + (nHeaderH / 2), Theme::Text, TXT_CENTERY, szTitle);
+			break;
+		}
+	}
+
+	m_nColumnY[nColumn] += h + m_nGroupGap;
 
 	m_nCurX = x + GroupPad;
-	m_nCurY = y + GroupHeaderH + 9;
-	m_nCurW = GroupW - (GroupPad * 2);
+	m_nCurY = y + nHeaderH + 9;
+	m_nCurW = w - (GroupPad * 2);
 }
 
 #pragma endregion
@@ -1019,10 +1418,13 @@ void CFeatures_Menu::Slider(const char* szLabel, int& nValue, int nMin, int nMax
 
 	char szValue[32] = { };
 
+	//The other designs show the bare number
+	const bool bBrackets = (GetDesign() == Vars::DESIGN_NITROGEN);
+
 	if (bTenths)
-		sprintf_s(szValue, "(%i.%i)", nValue / 10, nValue % 10);
+		sprintf_s(szValue, bBrackets ? "(%i.%i)" : "%i.%i", nValue / 10, nValue % 10);
 	else
-		sprintf_s(szValue, "(%i)", nValue);
+		sprintf_s(szValue, bBrackets ? "(%i)" : "%i", nValue);
 
 	Text(EFonts::MENU_ITEM, m_nCurX, m_nCurY + 12, Theme::TextMuted, TXT_CENTERY, szLabel);
 	Text(EFonts::MENU_ITEM, m_nCurX + m_nCurW, m_nCurY + 12, Theme::Text, TXT_LEFT | TXT_CENTERY, szValue);
@@ -1096,11 +1498,14 @@ void CFeatures_Menu::Colorpicker(const char* szLabel, Color& clrValue)
 
 	Text(EFonts::MENU_ITEM, m_nCurX, m_nCurY + (Layout::RowH / 2), Theme::Text, TXT_CENTERY, szLabel);
 
+	//ev0m shows colors as dots
+	const int nRadius = (GetDesign() == Vars::DESIGN_EV0M) ? (nSize / 2) : Theme::Rounding;
+
 	//A color close to the panel's, like the theme's own background, gets an outline so the swatch can still be seen
 	if ((abs(clrValue.r() - Theme::Group.r()) + abs(clrValue.g() - Theme::Group.g()) + abs(clrValue.b() - Theme::Group.b())) < 60)
-		RoundedRect(x - 1, y - 1, nSize + 2, nSize + 2, Theme::Line);
+		RoundedRectR(x - 1, y - 1, nSize + 2, nSize + 2, Theme::Line, nRadius + 1);
 
-	RoundedRect(x, y, nSize, nSize, clrValue);
+	RoundedRectR(x, y, nSize, nSize, clrValue, nRadius);
 
 	m_nCurY += Layout::RowH;
 }
@@ -1309,7 +1714,8 @@ void CFeatures_Menu::PopupColor()
 
 void CFeatures_Menu::RenderDim()
 {
-	if (!m_bOpen || !Vars::Theme.m_bDim)
+	//A Nitrogen design setting
+	if (!m_bOpen || !Vars::Theme.m_bDim || GetDesign() != Vars::DESIGN_NITROGEN)
 		return;
 
 	G::Draw.Rect(0, 0, G::Draw.m_nScreenW, G::Draw.m_nScreenH, { 0, 0, 0, (255 * U::Math.Clamp(Vars::Theme.m_nDim, 10, 90)) / 100 });
@@ -1317,6 +1723,9 @@ void CFeatures_Menu::RenderDim()
 
 Color CFeatures_Menu::GetAccent() const
 {
+	if (const Palette_t* pPalette = GetPalette(GetDesign()))
+		return pPalette->m_clrAccent;
+
 	if (!Vars::Theme.m_bRainbow)
 		return Vars::Menu.m_clrAccent;
 
@@ -1360,6 +1769,27 @@ void CFeatures_Menu::UpdateTheme()
 		T.m_clrCustomAccent = Vars::Menu.m_clrAccent;
 		T.m_clrCustomBackground = T.m_clrBackground;
 		T.m_clrCustomText = T.m_clrText;
+	}
+
+	//The other designs have colors of their own
+	if (const Palette_t* pPalette = GetPalette(GetDesign()))
+	{
+		Theme::Accent      = pPalette->m_clrAccent;
+		Theme::Panel       = pPalette->m_clrPanel;
+		Theme::Background  = pPalette->m_clrBackground;
+		Theme::Group       = pPalette->m_clrGroup;
+		Theme::GroupHeader = pPalette->m_clrGroupHeader;
+		Theme::Line        = pPalette->m_clrLine;
+		Theme::Separator   = pPalette->m_clrSeparator;
+		Theme::Control     = pPalette->m_clrControl;
+		Theme::ControlHot  = pPalette->m_clrControlHot;
+		Theme::Input       = pPalette->m_clrInput;
+		Theme::InputBorder = pPalette->m_clrInputBorder;
+		Theme::Text        = pPalette->m_clrText;
+		Theme::TextHot     = pPalette->m_clrTextHot;
+		Theme::TextMuted   = pPalette->m_clrTextMuted;
+		Theme::Rounding    = pPalette->m_nRounding;
+		return;
 	}
 
 	//The default settings give exactly the colors the menu always had
@@ -1413,11 +1843,126 @@ bool CFeatures_Menu::MatchesPreset(int nPreset) const
 
 #pragma endregion
 
+#pragma region Extra windows
+
+void CFeatures_Menu::RenderWindows()
+{
+	m_vecWindows.clear();
+
+	const int nDesign = GetDesign();
+	const Vars::Theme_t& T = Vars::Theme;
+
+	const bool bKeybinds = (nDesign == Vars::DESIGN_MONOLITH && T.m_bMonolithKeybinds) || (nDesign == Vars::DESIGN_EV0M && T.m_bEv0mKeybinds);
+	const bool bSpectators = (nDesign == Vars::DESIGN_EV0M && T.m_bEv0mSpectators);
+
+	if (!bKeybinds && !bSpectators)
+		return;
+
+	//In a map, and while the menu is open so they can be moved anywhere
+	const bool bInGame = (I::EngineClient && I::EngineClient->IsInGame() && !(I::EngineVGui && I::EngineVGui->IsGameUIVisible()));
+
+	if (!bInGame && !m_bOpen)
+		return;
+
+	if (bKeybinds)
+	{
+		std::vector<Row_t> vecRows;
+
+		for (const CFeatures_Indicators::Keybind_t& Keybind : F::Indicators.GetKeybinds())
+			vecRows.push_back({ Keybind.m_szName, GetKeyName(Keybind.m_nKey), Keybind.m_bActive });
+
+		ListWindow((nDesign == Vars::DESIGN_EV0M) ? "Keybindings" : "Keybinds", MenuIcons::Keyboard, vecRows, Vars::Theme.m_nKeybindsX, Vars::Theme.m_nKeybindsY);
+	}
+
+	if (bSpectators)
+	{
+		std::vector<Row_t> vecRows;
+
+		for (const std::string& strName : F::Indicators.GetSpectators())
+			vecRows.push_back({ strName, "", true });
+
+		ListWindow("Spectating", MenuIcons::People, vecRows, Vars::Theme.m_nSpectatorsX, Vars::Theme.m_nSpectatorsY);
+	}
+}
+
+//The window in the current design's style: a title, then a row per item. Rows that aren't active right now are dimmed.
+void CFeatures_Menu::ListWindow(const char* szTitle, const char* const* pIcon, const std::vector<Row_t>& vecRows, int& nX, int& nY)
+{
+	constexpr int nRowH = 22;
+
+	const bool bEv0m = (GetDesign() == Vars::DESIGN_EV0M);
+	const Palette_t& Palette = bEv0m ? g_Ev0m : g_Monolith;
+	const int nHeaderH = bEv0m ? 36 : 25;
+	const int nPad = bEv0m ? 14 : 10;
+
+	//Wide enough for the title and the longest row
+	int w = U::Math.Max(bEv0m ? 165 : 170, TextWidth(EFonts::MENU_BOLD, szTitle) + (bEv0m ? 52 : 24));
+
+	for (const Row_t& Row : vecRows)
+	{
+		const int nRightW = Row.m_strRight.empty() ? 0 : (TextWidth(EFonts::MENU_ITEM, Row.m_strRight.c_str()) + 20);
+		w = U::Math.Max(w, TextWidth(EFonts::MENU_ITEM, Row.m_strLeft.c_str()) + nRightW + (nPad * 2));
+	}
+
+	const int h = nHeaderH + 4 + (static_cast<int>(vecRows.size()) * nRowH) + (bEv0m ? 8 : 6);
+
+	//Always completely on the screen
+	nX = U::Math.Max(0, U::Math.Min(nX, G::Draw.m_nScreenW - w));
+	nY = U::Math.Max(0, U::Math.Min(nY, G::Draw.m_nScreenH - h));
+
+	const int x = nX, y = nY;
+	m_vecWindows.push_back({ &nX, &nY, x, y, w, h });
+
+	Color clrActive, clrInactive, clrRight;
+
+	if (bEv0m)
+	{
+		RoundedRectR(x, y, w, h, { 45, 45, 47, 255 }, 6);
+		RoundedRectR(x, y, w, nHeaderH - 2, { 24, 24, 26, 255 }, 6, true, false);
+		G::Draw.Rect(x, y + nHeaderH - 2, w, 2, Palette.m_clrAccent);
+		Icon(pIcon, x + 12, y + ((nHeaderH - 2) / 2) - 8, Palette.m_clrAccent);
+		Text(EFonts::MENU_BOLD, x + 38, y + ((nHeaderH - 2) / 2), { 235, 235, 235, 255 }, TXT_CENTERY, szTitle);
+
+		clrActive = { 230, 230, 230, 255 };
+		clrInactive = { 140, 140, 142, 255 };
+		clrRight = { 120, 120, 122, 255 };
+	}
+	else
+	{
+		G::Draw.Rect(x, y, w, h, Palette.m_clrBackground);
+		G::Draw.Rect(x, y, w, nHeaderH - 1, Palette.m_clrPanel);
+		G::Draw.Rect(x, y + nHeaderH - 1, w, 1, Palette.m_clrAccent);
+		Text(EFonts::MENU_BOLD, x + (w / 2), y + ((nHeaderH - 1) / 2), Palette.m_clrTextHot, TXT_CENTERXY, szTitle);
+
+		clrActive = Palette.m_clrText;
+		clrInactive = Palette.m_clrTextMuted;
+		clrRight = { 103, 103, 103, 255 };
+	}
+
+	for (int n = 0; n < static_cast<int>(vecRows.size()); n++)
+	{
+		const Row_t& Row = vecRows[n];
+		const int nRowY = y + nHeaderH + 4 + (n * nRowH) + (nRowH / 2);
+
+		Text(EFonts::MENU_ITEM, x + nPad, nRowY, Row.m_bActive ? clrActive : clrInactive, TXT_CENTERY, Row.m_strLeft.c_str());
+
+		if (!Row.m_strRight.empty())
+			Text(EFonts::MENU_ITEM, x + w - nPad, nRowY, clrRight, TXT_LEFT | TXT_CENTERY, Row.m_strRight.c_str());
+	}
+}
+
+#pragma endregion
+
 #pragma region Drawing
 
 void CFeatures_Menu::RoundedRect(int x, int y, int w, int h, const Color& clr, bool bRoundTop, bool bRoundBottom)
 {
-	const int r = U::Math.Min(Theme::Rounding, U::Math.Min(w, h) / 2);
+	RoundedRectR(x, y, w, h, clr, Theme::Rounding, bRoundTop, bRoundBottom);
+}
+
+void CFeatures_Menu::RoundedRectR(int x, int y, int w, int h, const Color& clr, int nRadius, bool bRoundTop, bool bRoundBottom)
+{
+	const int r = U::Math.Max(0, U::Math.Min(nRadius, U::Math.Min(w, h) / 2));
 	const int nTop = bRoundTop ? r : 0;
 	const int nBottom = bRoundBottom ? r : 0;
 

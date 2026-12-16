@@ -23,6 +23,7 @@ enum class EFonts {
 	MENU_NAV,
 	MENU_BOLD,
 	MENU_ITEM,
+	MENU_SMALL,
 	FONT_LAST
 };
 

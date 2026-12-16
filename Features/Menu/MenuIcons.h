@@ -177,6 +177,44 @@ namespace MenuIcons
 		"................"
 	};
 
+	inline const char* const Keyboard[Size] = {
+		"................",
+		"................",
+		"................",
+		"..FFFFFFFFFFFF..",
+		".FFFFFFFFFFFFFF.",
+		".FF.F.F.F.F..FF.",
+		".FFFFFFFFFFF.FF.",
+		".FF.F.F.F.F..FF.",
+		".FFFFFFFFFFFFFF.",
+		".FFFF......FFFF.",
+		".FFFFFFFFFFFFFF.",
+		".FFFFFFFFFFFFFF.",
+		"..FFFFFFFFFFFF..",
+		"................",
+		"................",
+		"................"
+	};
+
+	inline const char* const People[Size] = {
+		"................",
+		"................",
+		"......3993......",
+		".....1EFFE1.....",
+		"..4834FFFF4384..",
+		".3FFE2FFFF2EFF3.",
+		".4FFF15CC51FFF4.",
+		"..AE8......8EA..",
+		"................",
+		"..22..5995..22..",
+		".8FFBCFFFFCBFF8.",
+		"5FFFFFFFFFFFFFF5",
+		"699BFFFFFFFFB996",
+		"................",
+		"................",
+		"................"
+	};
+
 	inline const char* const Check[Size] = {
 		"................",
 		"................",
