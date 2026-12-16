@@ -14,7 +14,7 @@ namespace Layout
 	constexpr int ContentW = 485;
 	constexpr int Gap = 9;
 	constexpr int TotalW = SidebarW + Gap + ContentW;
-	constexpr int TotalH = 543;
+	constexpr int TotalH = 582; //Fits the sidebar with Visuals, the biggest dropdown, open
 	constexpr int HeaderH = 42;
 
 	constexpr int NavRowH = 39;
@@ -40,23 +40,39 @@ namespace Layout
 	constexpr int PickerPad = 8;
 }
 
+//Worked out from the theme settings at the start of every frame (UpdateTheme). These are the defaults.
 namespace Theme
 {
-	static const Color Panel       = { 20, 20, 20, 250 };
-	static const Color Background  = { 16, 16, 16, 250 };
-	static const Color Group       = { 20, 20, 20, 255 };
-	static const Color GroupHeader = { 26, 26, 26, 255 };
-	static const Color Line        = { 43, 43, 43, 255 };
-	static const Color Separator   = { 28, 28, 28, 255 };
-	static const Color Control     = { 26, 26, 26, 255 };
-	static const Color ControlHot  = { 34, 34, 34, 255 };
-	static const Color Input       = { 14, 14, 14, 255 };
-	static const Color InputBorder = { 32, 32, 32, 255 };
-	static const Color Text        = { 240, 240, 240, 255 };
-	static const Color TextHot     = { 170, 170, 170, 255 };
-	static const Color TextMuted   = { 106, 106, 106, 255 };
-	static const Color Error       = { 230, 80, 80, 255 };
+	static Color Accent      = { 220, 104, 48, 255 };
+	static Color Panel       = { 20, 20, 20, 250 };
+	static Color Background  = { 16, 16, 16, 250 };
+	static Color Group       = { 20, 20, 20, 255 };
+	static Color GroupHeader = { 26, 26, 26, 255 };
+	static Color Line        = { 43, 43, 43, 255 };
+	static Color Separator   = { 28, 28, 28, 255 };
+	static Color Control     = { 26, 26, 26, 255 };
+	static Color ControlHot  = { 34, 34, 34, 255 };
+	static Color Input       = { 14, 14, 14, 255 };
+	static Color InputBorder = { 32, 32, 32, 255 };
+	static Color Text        = { 240, 240, 240, 255 };
+	static Color TextHot     = { 170, 170, 170, 255 };
+	static Color TextMuted   = { 106, 106, 106, 255 };
+	static int Rounding      = 2;
+
+	static const Color Error = { 230, 80, 80, 255 };
 }
+
+struct Preset_t {
+	Color m_clrAccent, m_clrBackground, m_clrText;
+};
+
+//The tinted backgrounds tint every panel, since those are worked out from it
+static const Preset_t g_Presets[] = {
+	{ { 220, 104, 48, 255 }, { 16, 16, 16, 255 }, { 240, 240, 240, 255 } }, //Nitrogen orange
+	{ { 64, 140, 232, 255 }, { 13, 16, 22, 255 }, { 234, 239, 248, 255 } }, //Blue
+	{ { 152, 104, 232, 255 }, { 17, 14, 23, 255 }, { 241, 237, 249, 255 } }, //Purple
+	{ { 222, 62, 62, 255 }, { 22, 14, 14, 255 }, { 248, 237, 237, 255 } }    //Red
+};
 
 //hue, saturation and value are all 0 - 1
 static Color HSVToColor(const float h, const float s, const float v)
@@ -79,6 +95,21 @@ static Color HSVToColor(const float h, const float s, const float v)
 		case 4:  return { nT, nP, nV, 255 };
 		default: return { nV, nP, nQ, 255 };
 	}
+}
+
+//Lighter for dark backgrounds, darker for light ones
+static Color Shade(const Color& clrBase, const int nAmount, const int nAlpha)
+{
+	const bool bLight = (((clrBase.r() * 299) + (clrBase.g() * 587) + (clrBase.b() * 114)) / 1000) > 140;
+	const int n = bLight ? -nAmount : nAmount;
+
+	return { U::Math.Clamp(clrBase.r() + n, 0, 255), U::Math.Clamp(clrBase.g() + n, 0, 255), U::Math.Clamp(clrBase.b() + n, 0, 255), nAlpha };
+}
+
+//nNum / nDen of the way from a to b
+static Color Mix(const Color& a, const Color& b, const int nNum, const int nDen)
+{
+	return { a.r() + (((b.r() - a.r()) * nNum) / nDen), a.g() + (((b.g() - a.g()) * nNum) / nDen), a.b() + (((b.b() - a.b()) * nNum) / nDen), a.a() };
 }
 
 static void ColorToHSV(const Color& clr, float& h, float& s, float& v)
@@ -145,6 +176,9 @@ const std::vector<CFeatures_Menu::Section_t>& CFeatures_Menu::GetSections() cons
 		{ "Settings", MenuIcons::Gear, {
 			{ "General", &CFeatures_Menu::PageSettings },
 			{ "Configs", &CFeatures_Menu::PageConfigs }
+		} },
+		{ "Themes", MenuIcons::Palette, {
+			{ "Themes", &CFeatures_Menu::PageThemes }
 		} },
 		{ "Credits", MenuIcons::Heart, {
 			{ "Credits", &CFeatures_Menu::PageCredits }
@@ -532,7 +566,7 @@ void CFeatures_Menu::PageConfigs()
 			if (bSelected || IsHovered(x, m_nCurY, w, nRowH))
 				RoundedRect(x, m_nCurY, w, nRowH, bSelected ? Theme::ControlHot : Theme::Control);
 
-			Text(EFonts::MENU_ITEM, m_nCurX, m_nCurY + (nRowH / 2), bSelected ? Vars::Menu.m_clrAccent : Theme::Text, TXT_CENTERY, strName.c_str());
+			Text(EFonts::MENU_ITEM, m_nCurX, m_nCurY + (nRowH / 2), bSelected ? Theme::Accent : Theme::Text, TXT_CENTERY, strName.c_str());
 
 			m_nCurY += nRowH;
 		}
@@ -543,7 +577,7 @@ void CFeatures_Menu::PageConfigs()
 			const int nTrackH = nRows * nRowH;
 
 			G::Draw.Rect(nTrackX, nTop, 2, nTrackH, Theme::Input);
-			G::Draw.Rect(nTrackX, nTop + ((nTrackH * m_nConfigScroll) / nCount), 2, (nTrackH * nRows) / nCount, Vars::Menu.m_clrAccent);
+			G::Draw.Rect(nTrackX, nTop + ((nTrackH * m_nConfigScroll) / nCount), 2, (nTrackH * nRows) / nCount, Theme::Accent);
 		}
 	}
 
@@ -560,7 +594,7 @@ void CFeatures_Menu::PageConfigs()
 	{
 		const bool bPicked = !m_strConfig.empty();
 
-		Label(bPicked ? m_strConfig.c_str() : "Pick one from the list", bPicked ? Vars::Menu.m_clrAccent : Theme::TextMuted);
+		Label(bPicked ? m_strConfig.c_str() : "Pick one from the list", bPicked ? Theme::Accent : Theme::TextMuted);
 
 		if (Button("Load"))
 		{
@@ -657,6 +691,36 @@ void CFeatures_Menu::SetStatus(const char* szStatus, bool bError)
 	m_nStatusTime = GetTickCount64();
 }
 
+void CFeatures_Menu::PageThemes()
+{
+	using namespace Layout;
+
+	static const char* const szDesigns[] = { "Nitrogen" };
+	static const char* const szPresets[] = { "Nitrogen orange", "Blue", "Purple", "Red", "Custom" };
+
+	BeginGroup("Design", 0, ComboH);
+	Combobox("Menu design", Vars::Theme.m_nDesign, szDesigns, 1);
+
+	//Everything from here on is the Nitrogen design's own. Changing a color by hand makes it Custom.
+	BeginGroup("Colors", 0);
+	Combobox("Preset", Vars::Theme.m_nPreset, szPresets, 5);
+	Colorpicker("Accent", Vars::Menu.m_clrAccent);
+	Colorpicker("Background", Vars::Theme.m_clrBackground);
+	Colorpicker("Text", Vars::Theme.m_clrText);
+
+	BeginGroup("Window", 1, SliderH * 2);
+	Slider("Opacity in %", Vars::Theme.m_nOpacity, 20, 100);
+	Slider("Rounding", Vars::Theme.m_nRounding, 0, 8);
+
+	BeginGroup("Rainbow accent", 1, RowH + SliderH);
+	Checkbox("Enabled", Vars::Theme.m_bRainbow);
+	Slider("Speed", Vars::Theme.m_nRainbowSpeed, 1, 10);
+
+	BeginGroup("Background dim", 1);
+	Checkbox("Enabled", Vars::Theme.m_bDim);
+	Slider("Amount in %", Vars::Theme.m_nDim, 10, 90);
+}
+
 void CFeatures_Menu::PageCredits()
 {
 	struct Credit_t {
@@ -697,7 +761,7 @@ void CFeatures_Menu::PageCredits()
 		BeginGroup(Credit.m_szName, Credit.m_nColumn, nLines * Layout::LabelH);
 
 		if (Credit.m_szLink)
-			Label(Credit.m_szLink, Vars::Menu.m_clrAccent);
+			Label(Credit.m_szLink, Theme::Accent);
 
 		for (const char* const szWork : Credit.m_vecWork)
 			Label(szWork, Theme::Text);
@@ -715,6 +779,8 @@ void CFeatures_Menu::Render()
 {
 	if (!m_bOpen)
 		return;
+
+	UpdateTheme();
 
 	if (!m_bPlaced)
 	{
@@ -772,7 +838,7 @@ void CFeatures_Menu::Sidebar()
 {
 	using namespace Layout;
 
-	const Color clrAccent = Vars::Menu.m_clrAccent;
+	const Color clrAccent = Theme::Accent;
 
 	RoundedRect(m_nX, m_nY, SidebarW, TotalH, Theme::Panel);
 	Text(EFonts::MENU_LOGO, m_nX + (SidebarW / 2), m_nY + 20, clrAccent, TXT_CENTERXY, "NITROGEN");
@@ -851,13 +917,13 @@ void CFeatures_Menu::Content()
 {
 	using namespace Layout;
 
-	const Color clrAccent = Vars::Menu.m_clrAccent;
+	const Color clrAccent = Theme::Accent;
 	const Section_t& Section = GetSections()[m_nSection];
 	const Page_t& Page = Section.m_vecPages[m_nPage];
 	const int x = m_nX + SidebarW + Gap;
 
 	RoundedRect(x, m_nY, ContentW, TotalH, Theme::Background);
-	RoundedRect(x, m_nY, ContentW, HeaderH - 2, Theme::Panel);
+	RoundedRect(x, m_nY, ContentW, HeaderH - 2, Theme::Panel, true, false); //Square where it meets the accent line
 	G::Draw.Rect(x, m_nY + HeaderH - 2, ContentW, 2, clrAccent);
 
 	Icon(Section.m_pIcon, x + 13, m_nY + 12, Theme::Text);
@@ -890,8 +956,7 @@ void CFeatures_Menu::BeginGroup(const char* szTitle, int nColumn, int nContentH)
 	const int h = nContentH ? (GroupHeaderH + nContentH + 18) : (m_nY + TotalH - GroupMargin - y);
 
 	RoundedRect(x, y, GroupW, h, Theme::Group);
-	RoundedRect(x, y, GroupW, GroupHeaderH, Theme::GroupHeader);
-	G::Draw.Rect(x, y + GroupHeaderH - 3, GroupW, 2, Theme::GroupHeader);
+	RoundedRect(x, y, GroupW, GroupHeaderH - 1, Theme::GroupHeader, true, false); //Square where it meets the line under it
 	G::Draw.Rect(x, y + GroupHeaderH - 1, GroupW, 1, Theme::Line);
 	Text(EFonts::MENU_BOLD, x + GroupPad, y + (GroupHeaderH / 2), Theme::Text, TXT_CENTERY, szTitle);
 
@@ -916,7 +981,7 @@ void CFeatures_Menu::Checkbox(const char* szLabel, bool& bValue)
 	const bool bHovered = IsHovered(m_nCurX, m_nCurY, m_nCurW, Layout::RowH);
 	const int y = m_nCurY + ((Layout::RowH - nSize) / 2);
 
-	RoundedRect(m_nCurX, y, nSize, nSize, bValue ? Vars::Menu.m_clrAccent : (bHovered ? Theme::Line : Theme::InputBorder));
+	RoundedRect(m_nCurX, y, nSize, nSize, bValue ? Theme::Accent : (bHovered ? Theme::Line : Theme::InputBorder));
 
 	if (bValue)
 		Icon(MenuIcons::Check, m_nCurX + 1, y + 1, Theme::Text);
@@ -972,7 +1037,7 @@ void CFeatures_Menu::Slider(const char* szLabel, int& nValue, int nMin, int nMax
 	const int nFilled = (nTrackW * (nValue - nMin)) / (nMax - nMin);
 
 	G::Draw.Rect(nTrackX, nMidY - 2, nTrackW, 4, Theme::Input);
-	G::Draw.Rect(nTrackX, nMidY - 2, nFilled, 4, Vars::Menu.m_clrAccent);
+	G::Draw.Rect(nTrackX, nMidY - 2, nFilled, 4, Theme::Accent);
 	Icon(MenuIcons::Dot, nTrackX + nFilled - 8, nMidY - 8, { 255, 255, 255, 255 });
 
 	m_nCurY += Layout::SliderH;
@@ -1030,6 +1095,11 @@ void CFeatures_Menu::Colorpicker(const char* szLabel, Color& clrValue)
 	}
 
 	Text(EFonts::MENU_ITEM, m_nCurX, m_nCurY + (Layout::RowH / 2), Theme::Text, TXT_CENTERY, szLabel);
+
+	//A color close to the panel's, like the theme's own background, gets an outline so the swatch can still be seen
+	if ((abs(clrValue.r() - Theme::Group.r()) + abs(clrValue.g() - Theme::Group.g()) + abs(clrValue.b() - Theme::Group.b())) < 60)
+		RoundedRect(x - 1, y - 1, nSize + 2, nSize + 2, Theme::Line);
+
 	RoundedRect(x, y, nSize, nSize, clrValue);
 
 	m_nCurY += Layout::RowH;
@@ -1051,7 +1121,7 @@ void CFeatures_Menu::Binder(const char* szLabel, int& nKey)
 		m_pBinding = &nKey;
 
 	Text(EFonts::MENU_ITEM, m_nCurX, m_nCurY + (Layout::RowH / 2), Theme::Text, TXT_CENTERY, szLabel);
-	RoundedRect(x, y, w, 26, bBinding ? Vars::Menu.m_clrAccent : (IsHovered(x, y, w, 26) ? Theme::Line : Theme::InputBorder));
+	RoundedRect(x, y, w, 26, bBinding ? Theme::Accent : (IsHovered(x, y, w, 26) ? Theme::Line : Theme::InputBorder));
 	RoundedRect(x + 1, y + 1, w - 2, 24, Theme::Input);
 	Text(EFonts::MENU_ITEM, x + (w / 2), y + 13, Theme::Text, TXT_CENTERXY, strKey.c_str());
 
@@ -1084,7 +1154,7 @@ bool CFeatures_Menu::TextField(const char* szLabel, std::string& strValue, size_
 	const bool bTyping = (m_pTyping == &strValue);
 
 	Text(EFonts::MENU_ITEM, m_nCurX, m_nCurY + 12, Theme::TextMuted, TXT_CENTERY, szLabel);
-	RoundedRect(m_nCurX, y, m_nCurW, 32, bTyping ? Vars::Menu.m_clrAccent : (IsHovered(m_nCurX, y, m_nCurW, 32) ? Theme::Line : Theme::InputBorder));
+	RoundedRect(m_nCurX, y, m_nCurW, 32, bTyping ? Theme::Accent : (IsHovered(m_nCurX, y, m_nCurW, 32) ? Theme::Line : Theme::InputBorder));
 	RoundedRect(m_nCurX + 1, y + 1, m_nCurW - 2, 30, Theme::Input);
 
 	if (bTyping)
@@ -1170,7 +1240,7 @@ void CFeatures_Menu::PopupCombo()
 		if (IsHovered(m_Popup.x, y, m_Popup.w, Layout::ComboItemH))
 			G::Draw.Rect(m_Popup.x, y, m_Popup.w, Layout::ComboItemH, Theme::ControlHot);
 
-		Text(EFonts::MENU_ITEM, m_Popup.x + 12, y + (Layout::ComboItemH / 2), (n == *m_Popup.m_pSelected) ? Vars::Menu.m_clrAccent : Theme::Text, TXT_CENTERY, m_Popup.m_pItems[n]);
+		Text(EFonts::MENU_ITEM, m_Popup.x + 12, y + (Layout::ComboItemH / 2), (n == *m_Popup.m_pSelected) ? Theme::Accent : Theme::Text, TXT_CENTERY, m_Popup.m_pItems[n]);
 	}
 
 	if (bClose)
@@ -1235,15 +1305,137 @@ void CFeatures_Menu::PopupColor()
 
 #pragma endregion
 
+#pragma region Theme
+
+void CFeatures_Menu::RenderDim()
+{
+	if (!m_bOpen || !Vars::Theme.m_bDim)
+		return;
+
+	G::Draw.Rect(0, 0, G::Draw.m_nScreenW, G::Draw.m_nScreenH, { 0, 0, 0, (255 * U::Math.Clamp(Vars::Theme.m_nDim, 10, 90)) / 100 });
+}
+
+Color CFeatures_Menu::GetAccent() const
+{
+	if (!Vars::Theme.m_bRainbow)
+		return Vars::Menu.m_clrAccent;
+
+	return Rainbow(Vars::Menu.m_clrAccent, Vars::Theme.m_nRainbowSpeed, static_cast<double>(GetTickCount64()) / 1000.0);
+}
+
+Color CFeatures_Menu::Rainbow(const Color& clrBase, int nSpeed, double flSeconds)
+{
+	float h = 0.0f, s = 0.0f, v = 0.0f;
+	ColorToHSV(clrBase, h, s, v);
+
+	//Grey or dark accents still get a rainbow you can see
+	s = U::Math.Max(s, 0.55f);
+	v = U::Math.Max(v, 0.7f);
+
+	//Speed 1 goes around once every 20 seconds, 10 once every 2
+	const double flTurns = ::fmod(flSeconds * static_cast<double>(U::Math.Clamp(nSpeed, 1, 10)) / 20.0, 1.0);
+	const Color clr = HSVToColor(h + static_cast<float>(flTurns), s, v);
+
+	return { clr.r(), clr.g(), clr.b(), clrBase.a() };
+}
+
+void CFeatures_Menu::UpdateTheme()
+{
+	Vars::Theme_t& T = Vars::Theme;
+
+	//A preset was picked: its colors replace the current ones, and Custom brings the last custom ones back
+	if (T.m_nPreset != m_nAppliedPreset)
+	{
+		ApplyPreset(T.m_nPreset);
+		m_nAppliedPreset = T.m_nPreset;
+	}
+	//A color was changed by hand, which makes it a custom theme
+	else if (T.m_nPreset != Vars::PRESET_CUSTOM && !MatchesPreset(T.m_nPreset))
+	{
+		T.m_nPreset = m_nAppliedPreset = Vars::PRESET_CUSTOM;
+	}
+
+	if (T.m_nPreset == Vars::PRESET_CUSTOM)
+	{
+		T.m_clrCustomAccent = Vars::Menu.m_clrAccent;
+		T.m_clrCustomBackground = T.m_clrBackground;
+		T.m_clrCustomText = T.m_clrText;
+	}
+
+	//The default settings give exactly the colors the menu always had
+	const Color& clrBack = T.m_clrBackground;
+	const int nOpacity = U::Math.Clamp(T.m_nOpacity, 20, 100);
+
+	Theme::Accent      = GetAccent();
+	Theme::Panel       = Shade(clrBack, 4, (250 * nOpacity) / 100);
+	Theme::Background  = Shade(clrBack, 0, (250 * nOpacity) / 100);
+	Theme::Group       = Shade(clrBack, 4, (255 * nOpacity) / 100);
+	Theme::GroupHeader = Shade(clrBack, 10, (255 * nOpacity) / 100);
+	Theme::Line        = Shade(clrBack, 27, 255);
+	Theme::Separator   = Shade(clrBack, 12, 255);
+	Theme::Control     = Shade(clrBack, 10, 255);
+	Theme::ControlHot  = Shade(clrBack, 18, 255);
+	Theme::Input       = Shade(clrBack, -2, 255);
+	Theme::InputBorder = Shade(clrBack, 16, 255);
+	Theme::Text        = { T.m_clrText.r(), T.m_clrText.g(), T.m_clrText.b(), 255 };
+	Theme::TextHot     = Mix(Theme::Text, clrBack, 70, 224);
+	Theme::TextMuted   = Mix(Theme::Text, clrBack, 134, 224);
+	Theme::Rounding    = U::Math.Clamp(T.m_nRounding, 0, 8);
+}
+
+void CFeatures_Menu::ApplyPreset(int nPreset)
+{
+	Vars::Theme_t& T = Vars::Theme;
+
+	if (nPreset == Vars::PRESET_CUSTOM)
+	{
+		Vars::Menu.m_clrAccent = T.m_clrCustomAccent;
+		T.m_clrBackground = T.m_clrCustomBackground;
+		T.m_clrText = T.m_clrCustomText;
+	}
+	else if (nPreset >= 0 && nPreset < static_cast<int>(_countof(g_Presets)))
+	{
+		Vars::Menu.m_clrAccent = g_Presets[nPreset].m_clrAccent;
+		T.m_clrBackground = g_Presets[nPreset].m_clrBackground;
+		T.m_clrText = g_Presets[nPreset].m_clrText;
+	}
+}
+
+bool CFeatures_Menu::MatchesPreset(int nPreset) const
+{
+	if (nPreset < 0 || nPreset >= static_cast<int>(_countof(g_Presets)))
+		return false;
+
+	const Preset_t& Preset = g_Presets[nPreset];
+
+	return (Vars::Menu.m_clrAccent == Preset.m_clrAccent && Vars::Theme.m_clrBackground == Preset.m_clrBackground && Vars::Theme.m_clrText == Preset.m_clrText);
+}
+
+#pragma endregion
+
 #pragma region Drawing
 
-void CFeatures_Menu::RoundedRect(int x, int y, int w, int h, const Color& clr)
+void CFeatures_Menu::RoundedRect(int x, int y, int w, int h, const Color& clr, bool bRoundTop, bool bRoundBottom)
 {
-	G::Draw.Rect(x + 2, y, w - 4, 1, clr);
-	G::Draw.Rect(x + 1, y + 1, w - 2, 1, clr);
-	G::Draw.Rect(x, y + 2, w, h - 4, clr);
-	G::Draw.Rect(x + 1, y + h - 2, w - 2, 1, clr);
-	G::Draw.Rect(x + 2, y + h - 1, w - 4, 1, clr);
+	const int r = U::Math.Min(Theme::Rounding, U::Math.Min(w, h) / 2);
+	const int nTop = bRoundTop ? r : 0;
+	const int nBottom = bRoundBottom ? r : 0;
+
+	//Row by row, how far in the corner's curve is. A radius of 2 gives the old 2, 1.
+	for (int n = 0; n < r; n++)
+	{
+		const int d = r - n;
+		const int nInset = r - static_cast<int>(::sqrtf(static_cast<float>((r * r) - (d * d))));
+
+		if (bRoundTop)
+			G::Draw.Rect(x + nInset, y + n, w - (nInset * 2), 1, clr);
+
+		if (bRoundBottom)
+			G::Draw.Rect(x + nInset, y + h - 1 - n, w - (nInset * 2), 1, clr);
+	}
+
+	//Drawn once, so a see-through color doesn't get darker where rows overlap
+	G::Draw.Rect(x, y + nTop, w, h - nTop - nBottom, clr);
 }
 
 void CFeatures_Menu::Icon(const char* const* pIcon, int x, int y, const Color& clr)

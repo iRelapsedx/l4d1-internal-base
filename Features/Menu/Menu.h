@@ -10,12 +10,18 @@ public:
 	//Called every frame from EngineVGui::Paint
 	void Render();
 
+	//Background dim. Drawn before everything else, so only the game gets darker.
+	void RenderDim();
+
 	//Called from WndProc, returns true if the game should not see the message
 	bool OnMessage(UINT uMsg, WPARAM wParam, LPARAM lParam);
 
 	inline bool IsOpen() const {
 		return m_bOpen;
 	}
+
+	//The accent the theme uses right now, rainbow included. The radar uses it too.
+	Color GetAccent() const;
 
 	//For hotkeys, which don't do anything while the menu is open
 	inline bool IsKeyDown(const int nKey) const {
@@ -78,6 +84,7 @@ private:
 	void PageRadarInfected();
 	void PageSettings();
 	void PageConfigs();
+	void PageThemes();
 	void PageCredits();
 
 	//Layout
@@ -102,7 +109,7 @@ private:
 	void PopupColor();
 
 	//Drawing helpers
-	void RoundedRect(int x, int y, int w, int h, const Color& clr);
+	void RoundedRect(int x, int y, int w, int h, const Color& clr, bool bRoundTop = true, bool bRoundBottom = true);
 	void Icon(const char* const* pIcon, int x, int y, const Color& clr);
 	void Text(const EFonts& font, int x, int y, const Color& clr, short nAlign, const char* szText);
 
@@ -114,6 +121,12 @@ private:
 	void SetOpen(bool bOpen);
 	void Bind(int nKey);
 	void Type(unsigned int nChar);
+
+	//Theme
+	void UpdateTheme();
+	void ApplyPreset(int nPreset);
+	bool MatchesPreset(int nPreset) const;
+	static Color Rainbow(const Color& clrBase, int nSpeed, double flSeconds);
 
 	//Configs page
 	void CreateConfig();
@@ -151,6 +164,8 @@ private:
 
 	Popup_t m_Popup = { };
 	bool m_bInPopup = false;
+
+	int m_nAppliedPreset = -1; //So a newly picked preset can be told apart from colors changed by hand
 
 	//Configs page
 	std::string m_strNewConfig;

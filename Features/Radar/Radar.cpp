@@ -126,7 +126,7 @@ void CFeatures_Radar::DrawWindow()
 	const int y = Vars::Radar.m_nY;
 	const int nSize = Vars::Radar.m_nSize;
 
-	const Color clrAccent = Vars::Menu.m_clrAccent;
+	const Color clrAccent = F::Menu.GetAccent();
 	const Color clrLine = { clrAccent.r(), clrAccent.g(), clrAccent.b(), 200 };
 	const Color clrBackground = (m_bHighlighted && F::Menu.IsOpen()) ? Color(48, 48, 48, 200) : Color(20, 20, 20, 200);
 

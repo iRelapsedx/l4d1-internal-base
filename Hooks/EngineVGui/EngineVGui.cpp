@@ -21,6 +21,7 @@ void __fastcall EngineVGui::Paint::Detour(void* ecx, void* edx, int mode)
 
 		I::MatSystemSurface->StartDrawing();
 		{
+			F::Menu.RenderDim();
 			F::ESP.Render();
 			F::Radar.Render();
 

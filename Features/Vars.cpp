@@ -19,5 +19,6 @@ void Vars::Reset()
 	Glow = { };
 	View = { };
 	Thirdperson = { };
+	Theme = { };
 	Menu = { };
 }

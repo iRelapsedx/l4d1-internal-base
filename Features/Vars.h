@@ -84,6 +84,18 @@ namespace Vars
 		GLOW_HEALTH
 	};
 
+	enum EDesign {
+		DESIGN_NITROGEN = 0
+	};
+
+	enum EPreset {
+		PRESET_ORANGE = 0,
+		PRESET_BLUE,
+		PRESET_PURPLE,
+		PRESET_RED,
+		PRESET_CUSTOM
+	};
+
 	struct Aimbot_t {
 		bool m_bEnabled = true;
 		int m_nKey = VK_XBUTTON2;
@@ -274,6 +286,23 @@ namespace Vars
 		int m_nDistance = 150;   //The game's own cam_idealdist
 	};
 
+	//The accent is Menu_t's. Everything except the design only changes the Nitrogen design.
+	struct Theme_t {
+		int m_nDesign = DESIGN_NITROGEN;
+		int m_nPreset = PRESET_ORANGE;
+		Color m_clrBackground = { 16, 16, 16, 255 }; //The other panel colors are worked out from it
+		Color m_clrText = { 240, 240, 240, 255 };
+		Color m_clrCustomAccent = { 220, 104, 48, 255 }; //Kept while a preset is picked, so Custom brings them back
+		Color m_clrCustomBackground = { 16, 16, 16, 255 };
+		Color m_clrCustomText = { 240, 240, 240, 255 };
+		bool m_bRainbow = false;
+		int m_nRainbowSpeed = 5;
+		int m_nOpacity = 100;  //Percent
+		int m_nRounding = 2;   //Corner radius in pixels
+		bool m_bDim = false;   //Darkens the game while the menu is open
+		int m_nDim = 40;       //Percent
+	};
+
 	struct Menu_t {
 		int m_nKey = VK_INSERT;
 		Color m_clrAccent = { 220, 104, 48, 255 };
@@ -297,6 +326,7 @@ namespace Vars
 	inline Glow_t Glow;
 	inline View_t View;
 	inline Thirdperson_t Thirdperson;
+	inline Theme_t Theme;
 	inline Menu_t Menu;
 
 	void Reset();

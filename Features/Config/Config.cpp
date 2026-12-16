@@ -209,6 +209,20 @@ static const std::vector<Entry_t>& GetEntries()
 		ENTRY_KEY(Thirdperson.m_nKey),
 		ENTRY_INT(Thirdperson.m_nDistance, 50, 300),
 
+		ENTRY_INT(Theme.m_nDesign, Vars::DESIGN_NITROGEN, Vars::DESIGN_NITROGEN),
+		ENTRY_INT(Theme.m_nPreset, Vars::PRESET_ORANGE, Vars::PRESET_CUSTOM),
+		ENTRY(Theme.m_clrBackground),
+		ENTRY(Theme.m_clrText),
+		ENTRY(Theme.m_clrCustomAccent),
+		ENTRY(Theme.m_clrCustomBackground),
+		ENTRY(Theme.m_clrCustomText),
+		ENTRY(Theme.m_bRainbow),
+		ENTRY_INT(Theme.m_nRainbowSpeed, 1, 10),
+		ENTRY_INT(Theme.m_nOpacity, 20, 100),
+		ENTRY_INT(Theme.m_nRounding, 0, 8),
+		ENTRY(Theme.m_bDim),
+		ENTRY_INT(Theme.m_nDim, 10, 90),
+
 		ENTRY_MENU_KEY(Menu.m_nKey),
 		ENTRY(Menu.m_clrAccent),
 		ENTRY(Menu.m_bDisplayInfo)

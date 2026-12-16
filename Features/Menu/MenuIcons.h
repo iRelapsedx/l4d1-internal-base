@@ -158,6 +158,25 @@ namespace MenuIcons
 		"................"
 	};
 
+	inline const char* const Palette[Size] = {
+		"................",
+		"......1331......",
+		"....6CFFFFC6....",
+		"..1CFFF75FFFC1..",
+		".1DFFFF1.DFEFD1.",
+		".8FF68FCBF7.AF8.",
+		"1FFD..FFFF7.AFF1",
+		"4FFF9BFFFFFEFFF4",
+		"4FFFEFFFFFFFFFF4",
+		"3FFC.6FFFD8BFFF3",
+		".DFC.6FFF2..EFD.",
+		".5FFEFFFF2..9F5.",
+		"..8FFFFFFD85.4..",
+		"...6EFFFFFFE3...",
+		"....16ABBA61....",
+		"................"
+	};
+
 	inline const char* const Check[Size] = {
 		"................",
 		"................",
