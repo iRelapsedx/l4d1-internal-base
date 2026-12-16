@@ -159,7 +159,8 @@ public:
 	virtual void					DrawOutlinedCircle(int x, int y, int radius, int segments) = 0;
 	virtual void					DrawTexturedPolyLine(const Vertex_t* p, int n) = 0;
 	virtual void					DrawTexturedSubRect(int x0, int y0, int x1, int y1, float texs0, float text0, float texs1, float text1) = 0;
-	virtual void					DrawTexturedPolygon(int n, Vertex_t* pVertices) = 0;
+	//The game's takes the clip flag too (ret 0Ch). Without it every call left 4 bytes on the stack and the caller got wrong registers back.
+	virtual void					DrawTexturedPolygon(int n, Vertex_t* pVertices, bool bClipVertices = true) = 0;
 	virtual const wchar_t*			GetTitle(VPANEL panel) = 0;
 	virtual bool					IsCursorLocked(void) const = 0;
 	virtual void					SetWorkspaceInsets(int left, int top, int right, int bottom) = 0;
