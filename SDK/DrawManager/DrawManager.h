@@ -55,6 +55,7 @@ public:
 	void OutlinedCircle(const int x, const int y, const int radius, const int segments, const Color clr);
 	void Circle(const int x, const int y, const int radius, const int segments, const Color clr);
 	void Triangle(Vector2D* v, const Color clr);
+	void Polygon(const Vector2D* v, const int nCount, const Color clr); //Convex, the points in order around it
 	void Texture(const int x, const int y, const int nSize, const int nIndex);
 	void TextureID(const int x, const int y, const int nSize, const int nTexture);
 	void TextureCircle(const int x, const int y, const int radius, const int segments, const int nTexture); //Only the round middle of the texture

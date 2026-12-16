@@ -128,6 +128,8 @@ private:
 	void DesignNeverlose();
 	void DesignHolia();
 	void DesignCobalt();
+	void DesignSynthetic();
+	void DesignSakura();
 	std::vector<NavRow_t> CategoryRows(int y, int nToItem, int nItemStep, int nToHeading) const; //y is the first heading's middle
 	void ListWindow(const char* szTitle, const char* const* pIcon, const std::vector<Row_t>& vecRows, int& nX, int& nY);
 

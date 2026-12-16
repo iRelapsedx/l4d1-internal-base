@@ -191,6 +191,23 @@ void CGlobal_DrawManager::Triangle(Vector2D* v, const Color clr)
 	I::MatSystemSurface->DrawTexturedPolygon(3, Vertices);
 }
 
+void CGlobal_DrawManager::Polygon(const Vector2D* v, const int nCount, const Color clr)
+{
+	static int nTexture = I::MatSystemSurface->CreateNewTextureID(true);
+
+	if (nCount < 3)
+		return;
+
+	std::vector<Vertex_t> vecVertices = { };
+
+	for (int n = 0; n < nCount; n++)
+		vecVertices.push_back(Vertex_t(v[n]));
+
+	I::MatSystemSurface->DrawSetTexture(nTexture);
+	I::MatSystemSurface->DrawSetColor(clr);
+	I::MatSystemSurface->DrawTexturedPolygon(nCount, vecVertices.data());
+}
+
 void CGlobal_DrawManager::Texture(const int x, const int y, const int nSize, const int nIndex)
 {
 	if (nIndex == -1)
