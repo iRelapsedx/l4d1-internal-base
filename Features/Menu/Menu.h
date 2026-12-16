@@ -40,6 +40,7 @@ private:
 	struct Section_t {
 		const char* m_szName;
 		const char* const* m_pIcon;
+		const char* m_szCategory; //The heading it's listed under, in the designs that group their sections
 		std::vector<Page_t> m_vecPages; //A single page is opened directly, without a dropdown
 	};
 
@@ -54,6 +55,13 @@ private:
 		int x, y, w, h;
 		int m_nSection;
 		int m_nPage;
+	};
+
+	//A row of a sidebar that lists the sections under their category headings. m_nSection is -1 for a heading.
+	struct NavRow_t {
+		int y; //Its middle
+		int m_nSection;
+		const char* m_szHeading;
 	};
 
 	struct Row_t {
@@ -116,6 +124,9 @@ private:
 	void DesignEv0m();
 	void DesignPrimordial();
 	void DesignPandora();
+	void DesignGila();
+	void DesignNeverlose();
+	std::vector<NavRow_t> CategoryRows(int y, int nToItem, int nItemStep, int nToHeading) const; //y is the first heading's middle
 	void ListWindow(const char* szTitle, const char* const* pIcon, const std::vector<Row_t>& vecRows, int& nX, int& nY);
 
 	//Layout

@@ -21,6 +21,14 @@ public:
 	virtual int				GetFriendAvatar(SteamID_t nSteamID, int nAvatarSize) = 0; //0 = 32x32, 1 = 64x64
 };
 
+class ISteamUser
+{
+public:
+	virtual int				GetHSteamUser(void) = 0;
+	virtual bool			BLoggedOn(void) = 0;
+	virtual SteamID_t*		GetSteamID(SteamID_t* pSteamID) = 0; //Gives back a CSteamID, which is handed back through a pointer the caller passes
+};
+
 class ISteamUtils
 {
 public:

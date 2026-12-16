@@ -25,6 +25,18 @@ int CGlobal_Avatars::Get(const int nIndex)
 	return Avatar.m_nTexture;
 }
 
+int CGlobal_Avatars::GetLocal()
+{
+	UpdateLocal();
+	return m_Local.m_nTexture;
+}
+
+const std::wstring& CGlobal_Avatars::GetLocalName()
+{
+	UpdateLocal();
+	return m_strLocalName;
+}
+
 bool CGlobal_Avatars::Init()
 {
 	if (m_bInitialized)
@@ -52,17 +64,25 @@ bool CGlobal_Avatars::Init()
 	m_pFriends = pClient->GetISteamFriends(pfUser(), pfPipe(), "SteamFriends005");
 	m_pUtils = pClient->GetISteamUtils(pfPipe(), "SteamUtils004");
 
+	//Only needed for your own avatar
+	m_pUser = reinterpret_cast<ISteamUser*>(pClient->GetISteamUser(pfUser(), pfPipe(), "SteamUser013"));
+
 	return (m_pFriends && m_pUtils);
 }
 
 void CGlobal_Avatars::Update(const unsigned int nAccountID, Avatar_t& Avatar) const
 {
-	constexpr int nSmall = 0;
-	constexpr unsigned int nMaxSize = 256u;
-
 	//An individual account, on the desktop
 	const unsigned int nAccountType = ((static_cast<unsigned int>(m_pUtils->GetConnectedUniverse()) << 24) | (1u << 20) | 1u);
 	const SteamID_t nSteamID = ((static_cast<SteamID_t>(nAccountType) << 32) | nAccountID);
+
+	Load(nSteamID, Avatar);
+}
+
+void CGlobal_Avatars::Load(const SteamID_t nSteamID, Avatar_t& Avatar) const
+{
+	constexpr int nSmall = 0;
+	constexpr unsigned int nMaxSize = 256u;
 
 	const int nImage = m_pFriends->GetFriendAvatar(nSteamID, nSmall);
 
@@ -84,4 +104,34 @@ void CGlobal_Avatars::Update(const unsigned int nAccountID, Avatar_t& Avatar) co
 
 	I::MatSystemSurface->DrawSetTextureRGBA(Avatar.m_nTexture, vecPixels.data(), static_cast<int>(w), static_cast<int>(h), 0, false);
 	Avatar.m_nImage = nImage;
+}
+
+void CGlobal_Avatars::UpdateLocal()
+{
+	const unsigned long long nNow = GetTickCount64();
+
+	if (nNow < m_nLocalNextCheck || !Init())
+		return;
+
+	//Steam might still be downloading the avatar, or you picked a new one or a new name
+	constexpr unsigned long long nInterval = 1000u;
+	m_nLocalNextCheck = (nNow + nInterval);
+
+	if (const char* const szName = m_pFriends->GetPersonaName())
+	{
+		//Steam names are UTF-8
+		wchar_t wszName[128] = { '\0' };
+
+		if (MultiByteToWideChar(CP_UTF8, 0, szName, -1, wszName, 128) > 0)
+			m_strLocalName = wszName;
+	}
+
+	if (!m_pUser)
+		return;
+
+	SteamID_t nSteamID = 0u;
+	m_pUser->GetSteamID(&nSteamID);
+
+	if (nSteamID)
+		Load(nSteamID, m_Local);
 }

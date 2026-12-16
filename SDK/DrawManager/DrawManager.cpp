@@ -175,6 +175,11 @@ void CGlobal_DrawManager::GetTextSize(const EFonts& font, const char* const str,
 	I::MatSystemSurface->GetTextSize(m_Fonts.at(font).m_hFont, wstr, w, h);
 }
 
+void CGlobal_DrawManager::GetTextSize(const EFonts& font, const wchar_t* const str, int& w, int& h) const
+{
+	I::MatSystemSurface->GetTextSize(m_Fonts.at(font).m_hFont, str, w, h);
+}
+
 void CGlobal_DrawManager::Triangle(Vector2D* v, const Color clr)
 {
 	static int nTexture = I::MatSystemSurface->CreateNewTextureID(true);
@@ -214,4 +219,25 @@ void CGlobal_DrawManager::TextureID(const int x, const int y, const int nSize, c
 	I::MatSystemSurface->DrawSetColor({ 255u, 255u, 255u, 255u });
 	I::MatSystemSurface->DrawSetTexture(nTexture);
 	I::MatSystemSurface->DrawTexturedRect(x, y, x + nSize, y + nSize);
+}
+
+void CGlobal_DrawManager::TextureCircle(const int x, const int y, const int radius, const int segments, const int nTexture)
+{
+	std::vector<Vertex_t> vecVertices = { };
+
+	//The texture is stretched over the circle's square
+	for (int n = 0; n < segments; n++)
+	{
+		const float flAngle = (6.28318530718f * static_cast<float>(n)) / static_cast<float>(segments);
+		const float flCos = ::cosf(flAngle), flSin = ::sinf(flAngle);
+
+		vecVertices.push_back(Vertex_t({ (static_cast<float>(radius) * flCos) + x, (static_cast<float>(radius) * flSin) + y }, { 0.5f + (0.5f * flCos), 0.5f + (0.5f * flSin) }));
+	}
+
+	if (vecVertices.empty())
+		return;
+
+	I::MatSystemSurface->DrawSetColor({ 255u, 255u, 255u, 255u });
+	I::MatSystemSurface->DrawSetTexture(nTexture);
+	I::MatSystemSurface->DrawTexturedPolygon(static_cast<int>(vecVertices.size()), vecVertices.data());
 }
