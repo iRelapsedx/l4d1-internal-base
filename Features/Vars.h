@@ -87,7 +87,9 @@ namespace Vars
 	enum EDesign {
 		DESIGN_NITROGEN = 0,
 		DESIGN_MONOLITH,
-		DESIGN_EV0M
+		DESIGN_EV0M,
+		DESIGN_PRIMORDIAL,
+		DESIGN_PANDORA
 	};
 
 	enum EPreset {

@@ -16,6 +16,7 @@ void CGlobal_DrawManager::Init()
 	m_Fonts[EFonts::MENU_BOLD]     = { "Segoe UI",  17, FW_SEMIBOLD, EFontFlags::FONTFLAG_ANTIALIAS };
 	m_Fonts[EFonts::MENU_ITEM]     = { "Segoe UI",  17, FW_NORMAL  , EFontFlags::FONTFLAG_ANTIALIAS };
 	m_Fonts[EFonts::MENU_SMALL]    = { "Segoe UI",  14, FW_SEMIBOLD, EFontFlags::FONTFLAG_ANTIALIAS };
+	m_Fonts[EFonts::MENU_TITLE]    = { "Segoe UI",  26, FW_LIGHT   , EFontFlags::FONTFLAG_ANTIALIAS };
 
 	for (std::pair<const EFonts, CFont>& f : m_Fonts)
 		I::MatSystemSurface->SetFontGlyphSet(f.second.m_hFont = I::MatSystemSurface->CreateFont(), f.second.m_szName, f.second.m_nTall, f.second.m_nWeight, 0, 0, f.second.m_nFlags);

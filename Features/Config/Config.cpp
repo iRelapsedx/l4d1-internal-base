@@ -209,7 +209,7 @@ static const std::vector<Entry_t>& GetEntries()
 		ENTRY_KEY(Thirdperson.m_nKey),
 		ENTRY_INT(Thirdperson.m_nDistance, 50, 300),
 
-		ENTRY_INT(Theme.m_nDesign, Vars::DESIGN_NITROGEN, Vars::DESIGN_EV0M),
+		ENTRY_INT(Theme.m_nDesign, Vars::DESIGN_NITROGEN, Vars::DESIGN_PANDORA),
 		ENTRY_INT(Theme.m_nPreset, Vars::PRESET_ORANGE, Vars::PRESET_CUSTOM),
 		ENTRY(Theme.m_clrBackground),
 		ENTRY(Theme.m_clrText),

@@ -114,6 +114,8 @@ private:
 	void DesignNitrogen();
 	void DesignMonolith();
 	void DesignEv0m();
+	void DesignPrimordial();
+	void DesignPandora();
 	void ListWindow(const char* szTitle, const char* const* pIcon, const std::vector<Row_t>& vecRows, int& nX, int& nY);
 
 	//Layout
