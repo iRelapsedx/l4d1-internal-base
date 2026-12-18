@@ -25,7 +25,7 @@
 
 - [Overview](#overview)
 - [Features](#features)
-- [Menu designs](#menu-designs)
+- [Gallery](#gallery)
 - [Getting started](#getting-started)
 - [Configs](#configs)
 - [Project structure](#project-structure)
@@ -34,7 +34,7 @@
 
 ## Overview
 
-Nitrogen is an internal module (`pol.dll`) for the original Left 4 Dead. It runs inside the game, reads the game's own interfaces and entities, and draws everything with the game's own VGUI surface, so the menu, ESP and radar look and behave like part of the game.
+Nitrogen is an internal module (`nitro.dll`) for the original Left 4 Dead. It runs inside the game, reads the game's own interfaces and entities, and draws everything with the game's own VGUI surface, so the menu, ESP and radar look and behave like part of the game.
 
 It is a rebuild of an earlier private Nitrogen build whose source code was lost. Every feature of that build was recreated on top of [Lak3's l4d1-internal-base](https://github.com/Lak3/l4d1-internal-base), together with the features of its premium edition and a completely new menu.
 
@@ -94,28 +94,10 @@ It is a rebuild of an earlier private Nitrogen build whose source code was lost.
 
 </details>
 
-## Menu designs
-
-Every design has exactly the same features; only the look changes. Pick one under **Themes > Design > Menu design**. The switch is instant and is saved with your config.
-
-| Design | Look |
-| --- | --- |
-| **Nitrogen** | The default design: an orange accent, a sidebar with expandable sections and breadcrumbs over the page. Fully customisable from the Themes page. |
-| **Monolith** | Flat greys with thin slate-blue lines and a plain row of tabs. Optional **Keybinds** window. |
-| **ev0m** | Near-black with a bright blue, icon tabs along the bottom and the pages listed on the left. Optional **Keybindings** and **Spectating** windows. |
-| **Primordial** | Dark greys with dusty pink lines, icon tabs along the bottom and the title in the header. |
-| **Pandora** | Blue-black with a soft purple, and an icon rail that smoothly slides open to show the section names. |
-| **Gila Monster** | Green-tinted blacks with a muted purple and a sidebar grouped under Aimbot, Visuals and Misc. |
-| **Neverlose** | Near-black with a bright blue and toggle switches, showing your Steam avatar and name. |
-| **Holia** | Soft greys with a dusty mauve and a profile card with your Steam avatar and name. |
-| **Cobalt** | Blue-greys with a bright blue, a navigation sidebar with icons and your Steam avatar and name at the bottom. |
-| **Synthetic** | Lilac on blue-black, with the sections in hexagons beside the window and the title written down its side. |
-| **Sakura** | Black with a hot pink, small top tabs, the pages in a box on the left and a footer line. |
-
 > [!NOTE]
 > Extra windows (keybinds and spectators) are switched on from the design's own section of the Themes page. They stay on screen while the menu is closed, and they can be dragged anywhere.
 
-### Gallery
+## Gallery
 
 <table>
   <tr>
@@ -165,7 +147,7 @@ Every design has exactly the same features; only the look changes. Pick one unde
 
 2. Open `Nitrogen_L4D.sln` in Visual Studio 2022.
 3. Select the **Release** configuration and the **x86** platform.
-4. Build the solution (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd>). The module is written to `Release\pol.dll`.
+4. Build the solution (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd>). The module is written to `Release\nitro.dll`.
 
 > [!WARNING]
 > Nitrogen is a 32-bit module and only works with an **x86** build. An x64 build will not load into the game.
@@ -173,7 +155,7 @@ Every design has exactly the same features; only the look changes. Pick one unde
 ### Usage
 
 1. Start Left 4 Dead and wait for the main menu.
-2. Load `pol.dll` into `left4dead.exe` with the DLL loader of your choice.
+2. Load `nitro.dll` into `left4dead.exe` with the DLL loader of your choice.
 3. Press <kbd>Insert</kbd> to open the menu. The watermark in the top-left corner confirms that Nitrogen is running.
 
 ## Configs
